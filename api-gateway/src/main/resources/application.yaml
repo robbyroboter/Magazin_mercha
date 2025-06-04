@@ -18,6 +18,7 @@ spring:
 #          filters:
 #            - RewritePath=/api/service-a/(?<segment>.*), /api/service-a/$\{segment}
 #
+#
 #        - id: service-b
 #          uri: lb://service-b
 #          predicates:
