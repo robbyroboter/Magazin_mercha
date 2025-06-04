@@ -1,0 +1,106 @@
+services:
+  eureka-server:
+    image: eureka-server:latest
+    build:
+      context: .
+      dockerfile: eureka-server/Dockerfile
+      args:
+        DOCKER_BUILDKIT: 1
+    restart: always
+    ports:
+      - "8761:8761"
+    healthcheck:
+      test: wget --no-verbose --tries=1 --spider http://localhost:8761/actuator/health || exit 1
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 5
+    labels:
+      amplicode.image: springboot
+
+  api-gateway:
+    image: api-gateway:latest
+    build:
+      context: .
+      dockerfile: api-gateway/Dockerfile
+      args:
+        DOCKER_BUILDKIT: 1
+    restart: always
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: wget --no-verbose --tries=1 --spider http://localhost:8080/ || exit 1
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 5
+    depends_on:
+      - eureka-server
+    labels:
+      amplicode.image: springboot
+
+  payment-service:
+    image: payment-service:latest
+    build:
+      context: .
+      dockerfile: payment-service/Dockerfile
+      args:
+        DOCKER_BUILDKIT: 1
+    restart: always
+    ports:
+      - "8083:8083"
+    healthcheck:
+      test: wget --no-verbose --tries=1 --spider http://localhost:8083/ || exit 1
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 5
+    depends_on:
+      - eureka-server
+      - api-gateway
+    labels:
+      amplicode.image: springboot
+
+  product-service:
+    image: product-service:latest
+    build:
+      context: .
+      dockerfile: product-service/Dockerfile
+      args:
+        DOCKER_BUILDKIT: 1
+    restart: always
+    ports:
+      - "8082:8082"
+    healthcheck:
+      test: wget --no-verbose --tries=1 --spider http://localhost:8082/ || exit 1
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 5
+    depends_on:
+      - api-gateway
+      - eureka-server
+    labels:
+      amplicode.image: springboot
+
+  user-service:
+    image: user-service:latest
+    build:
+      context: .
+      dockerfile: user-service/Dockerfile
+      args:
+        DOCKER_BUILDKIT: 1
+    restart: always
+    ports:
+      - "8081:8081"
+    healthcheck:
+      test: wget --no-verbose --tries=1 --spider http://localhost:8081/ || exit 1
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 5
+    depends_on:
+      - api-gateway
+      - eureka-server
+    labels:
+      amplicode.image: springboot

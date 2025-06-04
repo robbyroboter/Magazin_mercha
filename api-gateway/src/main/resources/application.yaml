@@ -1,0 +1,31 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      routes:
+#        - id: service-a
+#          uri: lb://service-a
+#          predicates:
+#            - Path=/api/service-a/**
+#          filters:
+#            - RewritePath=/api/service-a/(?<segment>.*), /api/service-a/$\{segment}
+#
+#        - id: service-b
+#          uri: lb://service-b
+#          predicates:
+#            - Path=/service-b/**
+#          filters:
+#            - RewritePath=/api/service-a/(?<segment>.*), /api/service-b/$\{segment}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
