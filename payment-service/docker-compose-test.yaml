@@ -1,0 +1,35 @@
+services:
+  postgres-test:
+    extends:
+      service: postgres
+      file: ../docker-compose.yaml
+    ports:
+      - "5432:5432"
+    environment:
+      DB_NAME: payment_db
+      DB_USER: postgres
+      DB_PASSWORD: 31702005
+
+
+  kafka:
+    extends:
+      service: kafka
+      file: ../docker-compose.yaml
+    ports:
+      - "29092:29092"
+      - "9092:9092"
+    environment:
+      KAFKA_CFG_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092
+      KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_CFG_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_CFG_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_CFG_NODE_ID: 1
+      KAFKA_KRAFT_CLUSTER_ID: NH4I7CHET2CN-TmAq27pLQ
+      KAFKA_CFG_PROCESS_ROLES: controller,broker
+      KAFKA_CFG_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_CFG_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CFG_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://0.0.0.0:9092,CONTROLLER://kafka:9093
+
+volumes:
+  postgres_data:
+  kafka_data:
