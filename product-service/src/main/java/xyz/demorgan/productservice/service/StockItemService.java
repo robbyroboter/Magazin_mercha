@@ -1,0 +1,96 @@
+package xyz.demorgan.productservice.service;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+import xyz.demorgan.productservice.store.dto.StockItemDto;
+import xyz.demorgan.productservice.store.entity.StockItem;
+import xyz.demorgan.productservice.store.filter.StockItemFilter;
+import xyz.demorgan.productservice.store.mapper.StockItemMapper;
+import xyz.demorgan.productservice.store.repo.StockItemRepository;
+
+import java.io.IOException;
+import java.util.Collection;
+import java.util.List;
+import java.util.Optional;
+
+@RequiredArgsConstructor
+@Service
+public class StockItemService {
+
+    private final StockItemMapper stockItemMapper;
+
+    private final StockItemRepository stockItemRepository;
+
+    private final ObjectMapper objectMapper;
+
+    public Page<StockItemDto> getAll(StockItemFilter filter, Pageable pageable) {
+        Specification<StockItem> spec = filter.toSpecification();
+        Page<StockItem> stockItems = stockItemRepository.findAll(spec, pageable);
+        return stockItems.map(stockItemMapper::toStockItemDto);
+    }
+
+    public StockItemDto getOne(Long id) {
+        Optional<StockItem> stockItemOptional = stockItemRepository.findById(id);
+        return stockItemMapper.toStockItemDto(stockItemOptional.orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "Entity with id `%s` not found".formatted(id))));
+    }
+
+    public List<StockItemDto> getMany(List<Long> ids) {
+        List<StockItem> stockItems = stockItemRepository.findAllById(ids);
+        return stockItems.stream()
+                .map(stockItemMapper::toStockItemDto)
+                .toList();
+    }
+
+    public StockItemDto create(StockItemDto dto) {
+        StockItem stockItem = stockItemMapper.toEntity(dto);
+        StockItem resultStockItem = stockItemRepository.save(stockItem);
+        return stockItemMapper.toStockItemDto(resultStockItem);
+    }
+
+    public StockItemDto patch(Long id, JsonNode patchNode) throws IOException {
+        StockItem stockItem = stockItemRepository.findById(id).orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "Entity with id `%s` not found".formatted(id)));
+
+        StockItemDto stockItemDto = stockItemMapper.toStockItemDto(stockItem);
+        objectMapper.readerForUpdating(stockItemDto).readValue(patchNode);
+        stockItemMapper.updateWithNull(stockItemDto, stockItem);
+
+        StockItem resultStockItem = stockItemRepository.save(stockItem);
+        return stockItemMapper.toStockItemDto(resultStockItem);
+    }
+
+    public List<Long> patchMany(List<Long> ids, JsonNode patchNode) throws IOException {
+        Collection<StockItem> stockItems = stockItemRepository.findAllById(ids);
+
+        for (StockItem stockItem : stockItems) {
+            StockItemDto stockItemDto = stockItemMapper.toStockItemDto(stockItem);
+            objectMapper.readerForUpdating(stockItemDto).readValue(patchNode);
+            stockItemMapper.updateWithNull(stockItemDto, stockItem);
+        }
+
+        List<StockItem> resultStockItems = stockItemRepository.saveAll(stockItems);
+        return resultStockItems.stream()
+                .map(StockItem::getId)
+                .toList();
+    }
+
+    public StockItemDto delete(Long id) {
+        StockItem stockItem = stockItemRepository.findById(id).orElse(null);
+        if (stockItem != null) {
+            stockItemRepository.delete(stockItem);
+        }
+        return stockItemMapper.toStockItemDto(stockItem);
+    }
+
+    public void deleteMany(List<Long> ids) {
+        stockItemRepository.deleteAllById(ids);
+    }
+}
