@@ -4,6 +4,7 @@ import org.mapstruct.Mapper;
 import org.mapstruct.MappingConstants;
 import org.mapstruct.MappingTarget;
 import org.mapstruct.ReportingPolicy;
+import xyz.demorgan.paymentservice.store.dto.OrderDto;
 import xyz.demorgan.paymentservice.store.dto.ReceiptDto;
 import xyz.demorgan.paymentservice.store.entity.Receipt;
 
@@ -13,5 +14,5 @@ public interface ReceiptMapper {
 
     ReceiptDto toReceiptDto(Receipt receipt);
 
-    Receipt updateWithNull(ReceiptDto receiptDto, @MappingTarget Receipt receipt);
+    Receipt toEntityFromOrder(OrderDto orderDto, @MappingTarget Receipt receipt);
 }
