@@ -44,6 +44,9 @@ spring:
         spring.json.trusted.packages: "xyz.demorgan.paymentservice.store.dto"
     listener:
       ack-mode: MANUAL_IMMEDIATE
+  docker:
+    compose:
+      enabled: false
 
 eureka:
   client:
@@ -56,3 +59,4 @@ springdoc:
   api-docs:
     enabled: true
     path: /v3/api-docs
+
