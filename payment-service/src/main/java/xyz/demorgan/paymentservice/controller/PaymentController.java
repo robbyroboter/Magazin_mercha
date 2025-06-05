@@ -1,5 +1,6 @@
 package xyz.demorgan.paymentservice.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -20,6 +21,7 @@ public class PaymentController {
     private final PaymentService paymentService;
 
     @PostMapping()
+    @Operation(summary = "Create a new payment", description = "Creates a new payment and returns the receipt")
     public ReceiptDto create(@RequestBody OrderDto dto) {
         return paymentService.create(dto, null);
     }
