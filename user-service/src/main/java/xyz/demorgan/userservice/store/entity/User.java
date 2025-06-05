@@ -1,35 +1,75 @@
 package xyz.demorgan.userservice.store.entity;
 
 import jakarta.persistence.*;
-import org.antlr.v4.runtime.misc.NotNull;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+import lombok.*;
+import lombok.experimental.FieldDefaults;
+import org.hibernate.annotations.CreationTimestamp;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
+import java.util.Objects;
 
 @Entity
 @Table(name = "user")
+@Getter
+@Setter(AccessLevel.PRIVATE)
+@ToString(exclude = {"passwordHash", "email", "phone"})
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
+@Builder(toBuilder = true)
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class User {
 
     @Id
+    @Setter(AccessLevel.NONE)
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id;
+    Integer id;
 
+    @NotBlank
+    @Size(min = 3, max = 50)
     @Column(nullable = false, unique = true)
-    private String username;
+    String username;
 
-    @Column(nullable = false)
-    private String pass_hash;
+    @NotBlank
+    @Getter(AccessLevel.NONE)
+    @Setter(AccessLevel.NONE)
+    @Column(name = "pass_hash", nullable = false)
+    String passwordHash;
 
-    private String name;
+    @Size(max = 100)
+    String name;
 
+    @Email
     @Column(unique = true)
-    private String email;
+    String email;
 
-    private String phone;
+    @Size(max = 18)
+    String phone;
 
-    @Column(nullable = false, updatable = false)
-    private LocalDateTime created_at = LocalDateTime.now();
+    @Setter(AccessLevel.NONE)
+    @CreationTimestamp
+    @Column(name = "created_at", nullable = false, updatable = false)
+    Instant createdAt;
 
+    @NotNull
+    @Setter(AccessLevel.NONE)
     @ManyToOne
     @JoinColumn(name = "role_id")
-    private Role role;
+    Role role;
+
+    // Для проверки хеша
+    // Должен приходить хеш или пароль?
+    public boolean verifyPasswordHash(String inputPasswordHash, PasswordEncoder encoder) {
+        return encoder.matches(inputPasswordHash + "dummy", this.passwordHash + "dummy");
+    }
+
+    // Обновление пароля
+    protected void updatePassword(String newHash) {
+        this.passwordHash = Objects.requireNonNull(newHash);
+    }
+
 }
