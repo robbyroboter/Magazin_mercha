@@ -15,10 +15,4 @@ public interface ReceiptService {
     ReceiptDto getOne(UUID id);
 
     List<ReceiptDto> getMany(List<UUID> ids);
-
-    ReceiptDto create(ReceiptDto dto);
-
-    ReceiptDto delete(UUID id);
-
-    void deleteMany(List<UUID> ids);
 }
