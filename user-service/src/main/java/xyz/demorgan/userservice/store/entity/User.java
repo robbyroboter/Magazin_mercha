@@ -68,7 +68,7 @@ public class User {
     }
 
     // Обновление пароля
-    protected void updatePassword(String newHash) {
+    public void updatePassword(String newHash) {
         this.passwordHash = Objects.requireNonNull(newHash);
     }
 
