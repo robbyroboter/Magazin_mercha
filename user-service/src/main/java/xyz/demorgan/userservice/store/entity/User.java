@@ -1,5 +1,6 @@
 package xyz.demorgan.userservice.store.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -38,11 +39,14 @@ public class User {
     @Getter(AccessLevel.NONE)
     @Setter(AccessLevel.NONE)
     @Column(name = "pass_hash", nullable = false)
+    @JsonIgnore
     String passwordHash;
 
+    @NotBlank
     @Size(max = 100)
     String name;
 
+    @NotBlank
     @Email
     @Column(unique = true)
     String email;
@@ -56,20 +60,26 @@ public class User {
     Instant createdAt;
 
     @NotNull
-    @Setter(AccessLevel.NONE)
     @ManyToOne
     @JoinColumn(name = "role_id")
     Role role;
 
-    // Для проверки хеша
-    // Должен приходить хеш или пароль?
-    public boolean verifyPasswordHash(String inputPasswordHash, PasswordEncoder encoder) {
-        return encoder.matches(inputPasswordHash + "dummy", this.passwordHash + "dummy");
-    }
-
     // Обновление пароля
-    public void updatePassword(String newHash) {
-        this.passwordHash = Objects.requireNonNull(newHash);
+    public void updatePassword(String passwordHash) {
+    // тут должна быть проверка шифрования хеша
+        if (passwordHash == null) {
+            throw new IllegalArgumentException("Невалидный хеш");
+        }
+        this.passwordHash = passwordHash;
     }
 
+    // Маскировка хеша в логах
+    public String getPasswordHash() {
+        return "******";
+    }
+
+    // Метод для отправки хеша в сервис аутентификации, нужно будет добавить проверку, но пока без нее
+    public String getPasswordHashUnmasked() {
+        return this.passwordHash;
+    }
 }
