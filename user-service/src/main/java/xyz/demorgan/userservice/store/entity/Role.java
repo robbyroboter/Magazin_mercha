@@ -1,8 +1,6 @@
 package xyz.demorgan.userservice.store.entity;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 import org.hibernate.annotations.NaturalId;
@@ -21,8 +19,6 @@ public class Role {
     private Integer id;
 
     @NaturalId
-    @NotBlank
-    @Size(max = 100)
     @Column(nullable = false, unique = true, length = 100)
     private String name; // "ADMIN", "EDITOR"
 }
