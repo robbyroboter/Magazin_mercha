@@ -1,14 +1,15 @@
 package xyz.demorgan.productservice.store.dto;
 
 import lombok.Value;
-import xyz.demorgan.productservice.store.entity.Warehouse;
+
+import java.util.UUID;
 
 /**
- * DTO for {@link Warehouse}
+ * DTO for {@link xyz.demorgan.productservice.store.entity.Warehouse}
  */
 @Value
 public class WarehouseDto {
-    Long id;
+    UUID id;
     String address;
     Long maxCapacity;
 }

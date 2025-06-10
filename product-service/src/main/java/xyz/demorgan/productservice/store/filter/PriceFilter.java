@@ -5,13 +5,12 @@ import xyz.demorgan.productservice.store.entity.Price;
 import xyz.demorgan.productservice.store.entity.Product;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
-public record PriceFilter(Long id, Double priceGte, Double priceLte, LocalDateTime date_fromAfter,
-                          LocalDateTime date_toBefore, Product product) {
+public record PriceFilter(UUID id, Double price, LocalDateTime date_fromAfter, LocalDateTime date_toBefore, Product product) {
     public Specification<Price> toSpecification() {
         return Specification.where(idSpec())
-                .and(priceGteSpec())
-                .and(priceLteSpec())
+                .and(priceSpec())
                 .and(date_fromAfterSpec())
                 .and(date_toBeforeSpec())
                 .and(productSpec());
@@ -23,15 +22,9 @@ public record PriceFilter(Long id, Double priceGte, Double priceLte, LocalDateTi
                 : null);
     }
 
-    private Specification<Price> priceGteSpec() {
-        return ((root, query, cb) -> priceGte != null
-                ? cb.greaterThanOrEqualTo(root.get("price"), priceGte)
-                : null);
-    }
-
-    private Specification<Price> priceLteSpec() {
-        return ((root, query, cb) -> priceLte != null
-                ? cb.lessThanOrEqualTo(root.get("price"), priceLte)
+    private Specification<Price> priceSpec() {
+        return ((root, query, cb) -> price != null
+                ? cb.equal(root.get("price"), price)
                 : null);
     }
 

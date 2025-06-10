@@ -19,6 +19,7 @@ import java.io.IOException;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @RequiredArgsConstructor
 @Service
@@ -36,13 +37,13 @@ public class OrderService {
         return orders.map(orderMapper::toOrderDto);
     }
 
-    public OrderDto getOne(Long id) {
+    public OrderDto getOne(UUID id) {
         Optional<Order> orderOptional = orderRepository.findById(id);
         return orderMapper.toOrderDto(orderOptional.orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "Entity with id `%s` not found".formatted(id))));
     }
 
-    public List<OrderDto> getMany(List<Long> ids) {
+    public List<OrderDto> getMany(List<UUID> ids) {
         List<Order> orders = orderRepository.findAllById(ids);
         return orders.stream()
                 .map(orderMapper::toOrderDto)
@@ -55,7 +56,7 @@ public class OrderService {
         return orderMapper.toOrderDto(resultOrder);
     }
 
-    public OrderDto patch(Long id, JsonNode patchNode) throws IOException {
+    public OrderDto patch(UUID id, JsonNode patchNode) throws IOException {
         Order order = orderRepository.findById(id).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "Entity with id `%s` not found".formatted(id)));
 
@@ -67,7 +68,7 @@ public class OrderService {
         return orderMapper.toOrderDto(resultOrder);
     }
 
-    public List<Long> patchMany(List<Long> ids, JsonNode patchNode) throws IOException {
+    public List<UUID> patchMany(List<UUID> ids, JsonNode patchNode) throws IOException {
         Collection<Order> orders = orderRepository.findAllById(ids);
 
         for (Order order : orders) {
@@ -82,7 +83,7 @@ public class OrderService {
                 .toList();
     }
 
-    public OrderDto delete(Long id) {
+    public OrderDto delete(UUID id) {
         Order order = orderRepository.findById(id).orElse(null);
         if (order != null) {
             orderRepository.delete(order);
@@ -90,7 +91,7 @@ public class OrderService {
         return orderMapper.toOrderDto(order);
     }
 
-    public void deleteMany(List<Long> ids) {
+    public void deleteMany(List<UUID> ids) {
         orderRepository.deleteAllById(ids);
     }
 }

@@ -1,16 +1,16 @@
 package xyz.demorgan.productservice.store.dto;
 
 import lombok.Value;
-import xyz.demorgan.productservice.store.entity.Price;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 /**
- * DTO for {@link Price}
+ * DTO for {@link xyz.demorgan.productservice.store.entity.Price}
  */
 @Value
 public class PriceDto {
-    Long id;
+    UUID id;
     Double price;
     LocalDateTime date_from;
     LocalDateTime date_to;

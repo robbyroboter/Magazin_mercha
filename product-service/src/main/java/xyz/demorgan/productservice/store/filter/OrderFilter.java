@@ -5,12 +5,15 @@ import org.springframework.util.StringUtils;
 import xyz.demorgan.productservice.store.entity.Order;
 import xyz.demorgan.productservice.store.entity.Product;
 
-public record OrderFilter(Long id, String code, Product product, Double cost) {
+import java.util.UUID;
+
+public record OrderFilter(UUID id, String code, Product product, Double costGte, Double costLte) {
     public Specification<Order> toSpecification() {
         return Specification.where(idSpec())
                 .and(codeSpec())
                 .and(productSpec())
-                .and(costSpec());
+                .and(costGteSpec())
+                .and(costLteSpec());
     }
 
     private Specification<Order> idSpec() {
@@ -31,9 +34,15 @@ public record OrderFilter(Long id, String code, Product product, Double cost) {
                 : null);
     }
 
-    private Specification<Order> costSpec() {
-        return ((root, query, cb) -> cost != null
-                ? cb.equal(root.get("cost"), cost)
+    private Specification<Order> costGteSpec() {
+        return ((root, query, cb) -> costGte != null
+                ? cb.greaterThanOrEqualTo(root.get("cost"), costGte)
+                : null);
+    }
+
+    private Specification<Order> costLteSpec() {
+        return ((root, query, cb) -> costLte != null
+                ? cb.lessThanOrEqualTo(root.get("cost"), costLte)
                 : null);
     }
 }

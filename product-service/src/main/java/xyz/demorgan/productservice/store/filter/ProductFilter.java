@@ -4,15 +4,24 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.util.StringUtils;
 import xyz.demorgan.productservice.store.entity.Product;
 
-public record ProductFilter(Long code, String nameStarts, Double priceGte, Double priceLte, String photo,
+import java.util.UUID;
+
+public record ProductFilter(UUID id, Long code, String nameStarts, Double priceGte, Double priceLte, String photo,
                             String description) {
     public Specification<Product> toSpecification() {
-        return Specification.where(codeSpec())
+        return Specification.where(idSpec())
+                .and(codeSpec())
                 .and(nameStartsSpec())
                 .and(priceGteSpec())
                 .and(priceLteSpec())
                 .and(photoSpec())
                 .and(descriptionSpec());
+    }
+
+    private Specification<Product> idSpec() {
+        return ((root, query, cb) -> id != null
+                ? cb.equal(root.get("id"), id)
+                : null);
     }
 
     private Specification<Product> codeSpec() {
