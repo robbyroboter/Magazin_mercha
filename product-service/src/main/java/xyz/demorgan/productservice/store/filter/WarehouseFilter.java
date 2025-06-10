@@ -4,11 +4,13 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.util.StringUtils;
 import xyz.demorgan.productservice.store.entity.Warehouse;
 
-public record WarehouseFilter(Long id, String addressStarts, Long maxCapacityGt) {
+import java.util.UUID;
+
+public record WarehouseFilter(UUID id, String addressStarts, Long maxCapacity) {
     public Specification<Warehouse> toSpecification() {
         return Specification.where(idSpec())
                 .and(addressStartsSpec())
-                .and(maxCapacityGtSpec());
+                .and(maxCapacitySpec());
     }
 
     private Specification<Warehouse> idSpec() {
@@ -23,9 +25,9 @@ public record WarehouseFilter(Long id, String addressStarts, Long maxCapacityGt)
                 : null);
     }
 
-    private Specification<Warehouse> maxCapacityGtSpec() {
-        return ((root, query, cb) -> maxCapacityGt != null
-                ? cb.greaterThan(root.get("maxCapacity"), maxCapacityGt)
+    private Specification<Warehouse> maxCapacitySpec() {
+        return ((root, query, cb) -> maxCapacity != null
+                ? cb.equal(root.get("maxCapacity"), maxCapacity)
                 : null);
     }
 }

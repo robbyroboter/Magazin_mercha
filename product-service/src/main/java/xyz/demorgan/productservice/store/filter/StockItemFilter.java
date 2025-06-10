@@ -5,12 +5,15 @@ import xyz.demorgan.productservice.store.entity.Product;
 import xyz.demorgan.productservice.store.entity.StockItem;
 import xyz.demorgan.productservice.store.entity.Warehouse;
 
-public record StockItemFilter(Long id, Product product, Warehouse warehouse, Long quantityGt) {
+import java.util.UUID;
+
+public record StockItemFilter(UUID id, Product product, Warehouse warehouse, Long quantityGte, Long quantityLte) {
     public Specification<StockItem> toSpecification() {
         return Specification.where(idSpec())
                 .and(productSpec())
                 .and(warehouseSpec())
-                .and(quantityGtSpec());
+                .and(quantityGteSpec())
+                .and(quantityLteSpec());
     }
 
     private Specification<StockItem> idSpec() {
@@ -31,9 +34,15 @@ public record StockItemFilter(Long id, Product product, Warehouse warehouse, Lon
                 : null);
     }
 
-    private Specification<StockItem> quantityGtSpec() {
-        return ((root, query, cb) -> quantityGt != null
-                ? cb.greaterThan(root.get("quantity"), quantityGt)
+    private Specification<StockItem> quantityGteSpec() {
+        return ((root, query, cb) -> quantityGte != null
+                ? cb.greaterThanOrEqualTo(root.get("quantity"), quantityGte)
+                : null);
+    }
+
+    private Specification<StockItem> quantityLteSpec() {
+        return ((root, query, cb) -> quantityLte != null
+                ? cb.lessThanOrEqualTo(root.get("quantity"), quantityLte)
                 : null);
     }
 }

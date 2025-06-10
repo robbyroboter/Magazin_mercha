@@ -19,10 +19,11 @@ import java.io.IOException;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @RequiredArgsConstructor
 @Service
-public class PriceService {
+public class PriceService{
 
     private final PriceMapper priceMapper;
 
@@ -36,13 +37,13 @@ public class PriceService {
         return prices.map(priceMapper::toPriceDto);
     }
 
-    public PriceDto getOne(Long id) {
+    public PriceDto getOne(UUID id) {
         Optional<Price> priceOptional = priceRepository.findById(id);
         return priceMapper.toPriceDto(priceOptional.orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "Entity with id `%s` not found".formatted(id))));
     }
 
-    public List<PriceDto> getMany(List<Long> ids) {
+    public List<PriceDto> getMany(List<UUID> ids) {
         List<Price> prices = priceRepository.findAllById(ids);
         return prices.stream()
                 .map(priceMapper::toPriceDto)
@@ -55,7 +56,7 @@ public class PriceService {
         return priceMapper.toPriceDto(resultPrice);
     }
 
-    public PriceDto patch(Long id, JsonNode patchNode) throws IOException {
+    public PriceDto patch(UUID id, JsonNode patchNode) throws IOException {
         Price price = priceRepository.findById(id).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "Entity with id `%s` not found".formatted(id)));
 
@@ -67,7 +68,7 @@ public class PriceService {
         return priceMapper.toPriceDto(resultPrice);
     }
 
-    public List<Long> patchMany(List<Long> ids, JsonNode patchNode) throws IOException {
+    public List<UUID> patchMany(List<UUID> ids, JsonNode patchNode) throws IOException {
         Collection<Price> prices = priceRepository.findAllById(ids);
 
         for (Price price : prices) {
@@ -82,7 +83,7 @@ public class PriceService {
                 .toList();
     }
 
-    public PriceDto delete(Long id) {
+    public PriceDto delete(UUID id) {
         Price price = priceRepository.findById(id).orElse(null);
         if (price != null) {
             priceRepository.delete(price);
@@ -90,7 +91,7 @@ public class PriceService {
         return priceMapper.toPriceDto(price);
     }
 
-    public void deleteMany(List<Long> ids) {
+    public void deleteMany(List<UUID> ids) {
         priceRepository.deleteAllById(ids);
     }
 }

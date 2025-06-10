@@ -9,16 +9,17 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+import xyz.demorgan.productservice.store.repo.StockItemRepository;
 import xyz.demorgan.productservice.store.dto.StockItemDto;
 import xyz.demorgan.productservice.store.entity.StockItem;
 import xyz.demorgan.productservice.store.filter.StockItemFilter;
 import xyz.demorgan.productservice.store.mapper.StockItemMapper;
-import xyz.demorgan.productservice.store.repo.StockItemRepository;
 
 import java.io.IOException;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @RequiredArgsConstructor
 @Service
@@ -36,13 +37,13 @@ public class StockItemService {
         return stockItems.map(stockItemMapper::toStockItemDto);
     }
 
-    public StockItemDto getOne(Long id) {
+    public StockItemDto getOne(UUID id) {
         Optional<StockItem> stockItemOptional = stockItemRepository.findById(id);
         return stockItemMapper.toStockItemDto(stockItemOptional.orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "Entity with id `%s` not found".formatted(id))));
     }
 
-    public List<StockItemDto> getMany(List<Long> ids) {
+    public List<StockItemDto> getMany(List<UUID> ids) {
         List<StockItem> stockItems = stockItemRepository.findAllById(ids);
         return stockItems.stream()
                 .map(stockItemMapper::toStockItemDto)
@@ -55,7 +56,7 @@ public class StockItemService {
         return stockItemMapper.toStockItemDto(resultStockItem);
     }
 
-    public StockItemDto patch(Long id, JsonNode patchNode) throws IOException {
+    public StockItemDto patch(UUID id, JsonNode patchNode) throws IOException {
         StockItem stockItem = stockItemRepository.findById(id).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "Entity with id `%s` not found".formatted(id)));
 
@@ -67,7 +68,7 @@ public class StockItemService {
         return stockItemMapper.toStockItemDto(resultStockItem);
     }
 
-    public List<Long> patchMany(List<Long> ids, JsonNode patchNode) throws IOException {
+    public List<UUID> patchMany(List<UUID> ids, JsonNode patchNode) throws IOException {
         Collection<StockItem> stockItems = stockItemRepository.findAllById(ids);
 
         for (StockItem stockItem : stockItems) {
@@ -82,7 +83,7 @@ public class StockItemService {
                 .toList();
     }
 
-    public StockItemDto delete(Long id) {
+    public StockItemDto delete(UUID id) {
         StockItem stockItem = stockItemRepository.findById(id).orElse(null);
         if (stockItem != null) {
             stockItemRepository.delete(stockItem);
@@ -90,7 +91,7 @@ public class StockItemService {
         return stockItemMapper.toStockItemDto(stockItem);
     }
 
-    public void deleteMany(List<Long> ids) {
+    public void deleteMany(List<UUID> ids) {
         stockItemRepository.deleteAllById(ids);
     }
 }

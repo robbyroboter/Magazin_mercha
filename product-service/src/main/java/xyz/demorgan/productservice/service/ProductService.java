@@ -10,15 +10,16 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import xyz.demorgan.productservice.store.dto.ProductDto;
-import xyz.demorgan.productservice.store.entity.Product;
 import xyz.demorgan.productservice.store.filter.ProductFilter;
 import xyz.demorgan.productservice.store.mapper.ProductMapper;
 import xyz.demorgan.productservice.store.repo.ProductRepository;
+import xyz.demorgan.productservice.store.entity.Product;
 
 import java.io.IOException;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @RequiredArgsConstructor
 @Service
@@ -36,13 +37,13 @@ public class ProductService {
         return products.map(productMapper::toProductDto);
     }
 
-    public ProductDto getOne(Long id) {
+    public ProductDto getOne(UUID id) {
         Optional<Product> productOptional = productRepository.findById(id);
         return productMapper.toProductDto(productOptional.orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "Entity with id `%s` not found".formatted(id))));
     }
 
-    public List<ProductDto> getMany(List<Long> ids) {
+    public List<ProductDto> getMany(List<UUID> ids) {
         List<Product> products = productRepository.findAllById(ids);
         return products.stream()
                 .map(productMapper::toProductDto)
@@ -55,7 +56,7 @@ public class ProductService {
         return productMapper.toProductDto(resultProduct);
     }
 
-    public ProductDto patch(Long id, JsonNode patchNode) throws IOException {
+    public ProductDto patch(UUID id, JsonNode patchNode) throws IOException {
         Product product = productRepository.findById(id).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "Entity with id `%s` not found".formatted(id)));
 
@@ -67,7 +68,7 @@ public class ProductService {
         return productMapper.toProductDto(resultProduct);
     }
 
-    public List<Long> patchMany(List<Long> ids, JsonNode patchNode) throws IOException {
+    public List<UUID> patchMany(List<UUID> ids, JsonNode patchNode) throws IOException {
         Collection<Product> products = productRepository.findAllById(ids);
 
         for (Product product : products) {
@@ -82,7 +83,7 @@ public class ProductService {
                 .toList();
     }
 
-    public ProductDto delete(Long id) {
+    public ProductDto delete(UUID id) {
         Product product = productRepository.findById(id).orElse(null);
         if (product != null) {
             productRepository.delete(product);
@@ -90,7 +91,7 @@ public class ProductService {
         return productMapper.toProductDto(product);
     }
 
-    public void deleteMany(List<Long> ids) {
+    public void deleteMany(List<UUID> ids) {
         productRepository.deleteAllById(ids);
     }
 }

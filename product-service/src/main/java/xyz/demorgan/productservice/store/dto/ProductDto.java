@@ -1,14 +1,15 @@
 package xyz.demorgan.productservice.store.dto;
 
 import lombok.Value;
-import xyz.demorgan.productservice.store.entity.Product;
+
+import java.util.UUID;
 
 /**
- * DTO for {@link Product}
+ * DTO for {@link xyz.demorgan.productservice.store.entity.Product}
  */
 @Value
 public class ProductDto {
-    Long id;
+    UUID id;
     Long code;
     String name;
     Double price;

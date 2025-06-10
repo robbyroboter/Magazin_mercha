@@ -19,10 +19,11 @@ import java.io.IOException;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @RequiredArgsConstructor
 @Service
-public class WarehouseService {
+public class WarehouseService{
 
     private final WarehouseMapper warehouseMapper;
 
@@ -36,13 +37,13 @@ public class WarehouseService {
         return warehouses.map(warehouseMapper::toWarehouseDto);
     }
 
-    public WarehouseDto getOne(Long id) {
+    public WarehouseDto getOne(UUID id) {
         Optional<Warehouse> warehouseOptional = warehouseRepository.findById(id);
         return warehouseMapper.toWarehouseDto(warehouseOptional.orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "Entity with id `%s` not found".formatted(id))));
     }
 
-    public List<WarehouseDto> getMany(List<Long> ids) {
+    public List<WarehouseDto> getMany(List<UUID> ids) {
         List<Warehouse> warehouses = warehouseRepository.findAllById(ids);
         return warehouses.stream()
                 .map(warehouseMapper::toWarehouseDto)
@@ -55,7 +56,7 @@ public class WarehouseService {
         return warehouseMapper.toWarehouseDto(resultWarehouse);
     }
 
-    public WarehouseDto patch(Long id, JsonNode patchNode) throws IOException {
+    public WarehouseDto patch(UUID id, JsonNode patchNode) throws IOException {
         Warehouse warehouse = warehouseRepository.findById(id).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "Entity with id `%s` not found".formatted(id)));
 
@@ -67,7 +68,7 @@ public class WarehouseService {
         return warehouseMapper.toWarehouseDto(resultWarehouse);
     }
 
-    public List<Long> patchMany(List<Long> ids, JsonNode patchNode) throws IOException {
+    public List<UUID> patchMany(List<UUID> ids, JsonNode patchNode) throws IOException {
         Collection<Warehouse> warehouses = warehouseRepository.findAllById(ids);
 
         for (Warehouse warehouse : warehouses) {
@@ -82,7 +83,7 @@ public class WarehouseService {
                 .toList();
     }
 
-    public WarehouseDto delete(Long id) {
+    public WarehouseDto delete(UUID id) {
         Warehouse warehouse = warehouseRepository.findById(id).orElse(null);
         if (warehouse != null) {
             warehouseRepository.delete(warehouse);
@@ -90,7 +91,7 @@ public class WarehouseService {
         return warehouseMapper.toWarehouseDto(warehouse);
     }
 
-    public void deleteMany(List<Long> ids) {
+    public void deleteMany(List<UUID> ids) {
         warehouseRepository.deleteAllById(ids);
     }
 }
