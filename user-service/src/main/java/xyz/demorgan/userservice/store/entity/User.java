@@ -9,7 +9,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import java.time.Instant;
 
 @Entity
-@Table(name = "user")
+@Table(name = "\"user\"")
 @Getter
 @Setter(AccessLevel.PRIVATE)
 @ToString(exclude = {"passwordHash", "email", "phone"})
