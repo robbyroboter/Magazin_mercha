@@ -20,5 +20,5 @@ public class Role {
 
     @NaturalId
     @Column(nullable = false, unique = true, length = 100)
-    private String name; // "ADMIN", "EDITOR"
+    private String name; // "ROLE_ADMIN", "ROLE_ EDITOR"
 }
