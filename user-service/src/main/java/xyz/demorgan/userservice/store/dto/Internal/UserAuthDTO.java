@@ -16,8 +16,6 @@ public class UserAuthDTO {
     private String username;
 
     @NotBlank(message = "Пароль  не может быть пустым")
-    @Size(min = 64, max = 64, message = "Неверный хеш")
-    /* Если это SHA-256, я пока в душе не чаю что мы будем использовать */
     private String passwordHash;
 
 }
