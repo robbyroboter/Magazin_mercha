@@ -3,7 +3,9 @@ package xyz.demorgan.userservice.store.entity;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
-import org.hibernate.annotations.NaturalId;
+
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "role")
@@ -15,10 +17,10 @@ import org.hibernate.annotations.NaturalId;
 public class Role {
 
     @Id
-    @GeneratedValue
-    private Integer id;
-
-    @NaturalId
     @Column(nullable = false, unique = true, length = 100)
     private String name; // "ROLE_ADMIN", "ROLE_ EDITOR"
+
+    @ManyToMany(mappedBy = "roles")
+    @Builder.Default
+    private Set<User> users = new HashSet<>();
 }
