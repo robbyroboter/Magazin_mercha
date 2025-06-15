@@ -1,11 +1,9 @@
 package xyz.demorgan.userservice.service.internal;
 
-import xyz.demorgan.userservice.store.entity.Role;
-import java.util.List;
+import xyz.demorgan.userservice.store.dto.Internal.UserRoleDTO;
 
 public interface RoleService {
 
-    List<Role> getAllRoles();
-    Role getRoleById(Integer roleId);
+    UserRoleDTO getUserRoles(String username);
 
 }

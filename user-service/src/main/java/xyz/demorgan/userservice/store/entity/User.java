@@ -7,12 +7,14 @@ import lombok.experimental.FieldDefaults;
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.Instant;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "\"user\"")
 @Getter
 @Setter(AccessLevel.PRIVATE)
-@ToString(exclude = {"passwordHash", "email", "phone"})
+@ToString(exclude = {"passwordHash", "email", "phone", "roles"})
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 @Builder(toBuilder = true)
@@ -43,8 +45,13 @@ public class User {
     @Column(name = "created_at", nullable = false, updatable = false)
     Instant createdAt;
 
-    @ManyToOne
-    @JoinColumn(name = "role_id")
-    Role role;
+    @ManyToMany
+    @JoinTable(
+            name = "user_role",
+            joinColumns = @JoinColumn(name = "user_id"),
+            inverseJoinColumns = @JoinColumn(name = "role_id")
+    )
+    @Builder.Default
+    private Set<Role> roles = new HashSet<>();
 
 }

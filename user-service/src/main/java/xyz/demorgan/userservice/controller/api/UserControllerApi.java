@@ -15,10 +15,10 @@ public class UserControllerApi {
     private final UserServiceApi userService;
     private final UserMapper userMapper;
 
-    @GetMapping("/{id}")
-    public ResponseEntity<UserProfileDTO> getUserProfile(@PathVariable Integer id) {
-        User user = userService.getUserById(id);  // Сервис возвращает Entity
-        UserProfileDTO dto = userMapper.toProfileDTO(user);  // Маппинг в DTO
+    @GetMapping("/{userId}")
+    public ResponseEntity<UserProfileDTO> getUserProfile(@PathVariable Integer userId) {
+        User user = userService.getUserById(userId);
+        UserProfileDTO dto = userMapper.toProfileDTO(user);
         return ResponseEntity.ok(dto);
     }
 }

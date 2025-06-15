@@ -1,14 +1,16 @@
 package xyz.demorgan.userservice.store.dto.Internal;
 
-import lombok.Data;
+import lombok.*;
 
-//А может лучше принимать роль и проверять ее?
+import java.util.Set;
 
-@Data
+
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
 public class UserRoleDTO {
     private Integer userId;
-    private String username;
-    private Integer roleId;
-    private String roleName;
+    private Set<String> roleNames;
 
 }

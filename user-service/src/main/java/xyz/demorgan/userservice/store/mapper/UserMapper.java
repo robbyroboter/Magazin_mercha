@@ -3,7 +3,11 @@ package xyz.demorgan.userservice.store.mapper;
 import org.mapstruct.*;
 import xyz.demorgan.userservice.store.dto.Internal.*;
 import xyz.demorgan.userservice.store.dto.UserProfileDTO;
+import xyz.demorgan.userservice.store.entity.Role;
 import xyz.demorgan.userservice.store.entity.User;
+
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Mapper(builder = @Builder(disableBuilder = false),
         unmappedTargetPolicy = ReportingPolicy.IGNORE,
@@ -11,20 +15,23 @@ import xyz.demorgan.userservice.store.entity.User;
 public interface UserMapper {
 
     @Mapping(target = "passwordHash", source = "passwordHash")
-    @Mapping(source = "roleId", target = "role.id")
     User toEntityFromCreateDTO(UserCreateDTO userCreateDTO);
 
-    @Mapping(target = "passwordHash", source = "passwordHash")
-    User toEntityFromLoginDTO(UserAuthDTO userAuthDTO);
-
-    @Mapping(source = "role.name", target = "roleName")
+    @Mapping(target = "userId", source = "id")
+    @Mapping(target = "roleNames", source = "roles")
     UserProfileDTO toProfileDTO(User user);
 
-//    Тоже пока вопрос как это будет работать, мб тупо валидацию сделать
-    @Mapping(source = "id", target = "userId")
-    @Mapping(source = "role.id", target = "roleId")
-    @Mapping(source = "role.name", target = "roleName")
+    @Mapping(target = "userId", source = "id")
+    @Mapping(target = "roleNames", source = "roles")
     UserRoleDTO toRoleDTO(User user);
 
+    default Set<String> mapRolesToRoleNames(Set<Role> roles) {
+        if (roles == null) {
+            return null;
+        }
+        return roles.stream()
+                .map(Role::getName)
+                .collect(Collectors.toSet());
+    }
 
 }

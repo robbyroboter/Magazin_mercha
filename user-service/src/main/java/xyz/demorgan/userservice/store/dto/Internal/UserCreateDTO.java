@@ -6,6 +6,8 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.*;
 
+import java.util.Set;
+
 @Getter
 @Setter
 @NoArgsConstructor
@@ -18,8 +20,6 @@ public class UserCreateDTO {
     private String username;
 
     @NotBlank(message = "Пароль  не может быть пустым")
-    @Size(min = 64, max = 64, message = "Неверный хеш")
-    /* Если это SHA-256, я пока в душе не чаю что мы будем использовать */
     private String passwordHash;
 
     @Size(max = 100, message = "Имя не может быть длинее 100 символов")
@@ -33,5 +33,6 @@ public class UserCreateDTO {
     private String phone;
 
     @NotNull(message = "Пользователю должна быть назначена роль")
-    private Integer roleId;
+    @Size(min = 1)
+    private Set<@NotBlank String> roleNames; // {"ROLE_ADMIN", "ROLE_EDITOR"}
 }

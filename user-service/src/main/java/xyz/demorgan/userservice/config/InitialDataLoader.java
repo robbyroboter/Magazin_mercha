@@ -14,16 +14,16 @@ public class InitialDataLoader implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
-        if (!roleRepository.existsByName("ADMIN")) {
+        if (!roleRepository.existsByName("ROLE_ADMIN")) {
             Role adminRole = Role.builder()
-                    .name("ADMIN")
+                    .name("ROLE_ADMIN")
                     .build();
             roleRepository.save(adminRole);
         }
 
-        if (!roleRepository.existsByName("EDITOR")) {
+        if (!roleRepository.existsByName("ROLE_EDITOR")) {
             Role editorRole = Role.builder()
-                    .name("EDITOR")
+                    .name("ROLE_EDITOR")
                     .build();
             roleRepository.save(editorRole);
         }

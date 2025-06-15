@@ -12,6 +12,8 @@ import xyz.demorgan.userservice.store.repo.RoleRepository;
 import xyz.demorgan.userservice.store.repo.UserRepository;
 
 import java.util.NoSuchElementException;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -23,6 +25,7 @@ public class UserServiceInternalImpl {
 
     @Transactional
     public UserProfileDTO createUser(UserCreateDTO dto) {
+
         if (userRepository.existsByUsername(dto.getUsername())) {
             throw new IllegalArgumentException("Имя пользователя уже занято");
         }
@@ -30,9 +33,12 @@ public class UserServiceInternalImpl {
             throw new IllegalArgumentException("Email уже зарегистрирован");
         }
 
-        User user = userMapper.toEntityFromCreateDTO(dto);
-        User savedUser = userRepository.save(user);
-        return userMapper.toProfileDTO(savedUser);
+        User user = userMapper.toEntityFromCreateDTO(dto)
+                .toBuilder()
+                .roles(resolveRoles(dto.getRoleNames()))
+                .build();
+
+        return userMapper.toProfileDTO(userRepository.save(user));
     }
 
     @Transactional(readOnly = true)
@@ -45,8 +51,7 @@ public class UserServiceInternalImpl {
 
     @Transactional
     public UserProfileDTO updateUserProfile(UserUpdateDPO dto) {
-        User user = userRepository.findById(dto.id())
-                .orElseThrow(() -> new NoSuchElementException("Пользователь не найден"));
+        User user = getUserById(dto.id());
 
         User.UserBuilder builder = user.toBuilder();
         dto.username().ifPresent(builder::username);
@@ -65,20 +70,16 @@ public class UserServiceInternalImpl {
 
     @Transactional
     public UserRoleDTO updateUserSecurity(UserSecurityUpdateDTO dto) {
-        if (dto.newPassword().isEmpty() && dto.newRoleId().isEmpty()) {
+        if (dto.newPassword().isEmpty() && dto.newRoleNames().isEmpty()) {
             throw new IllegalArgumentException("Не указаны данные для обновления");
         }
 
-        User user = userRepository.findById(dto.userId())
-                .orElseThrow(() -> new NoSuchElementException("Пользователь не найден"));
+        User user = getUserById(dto.userId());
 
         User.UserBuilder builder = user.toBuilder();
         dto.newPassword().ifPresent(builder::passwordHash);
-        dto.newRoleId().ifPresent(roleId -> {
-            Role newRole = roleRepository.findById(roleId.longValue())
-                    .orElseThrow(() -> new NoSuchElementException("Роль не найдена"));
-            builder.role(newRole);
-        });
+        dto.newRoleNames().ifPresent(roles ->
+                builder.roles(resolveRoles(roles)));
 
         User updatedUser = userRepository.save(builder.build());
         return userMapper.toRoleDTO(updatedUser);
@@ -90,5 +91,19 @@ public class UserServiceInternalImpl {
             throw new NoSuchElementException("Пользователь не найден");
         }
         userRepository.deleteById(userId);
+    }
+
+
+    private User getUserById(Integer id) {
+        return userRepository.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Пользователь не найден"));
+    }
+
+
+    private Set<Role> resolveRoles(Set<String> roleNames) {
+        return roleNames.stream()
+                .map(name -> roleRepository.findByName(name)
+                        .orElseThrow(() -> new NoSuchElementException("Роли '" + roleNames + "' не найдены")))
+                .collect(Collectors.toSet());
     }
 }
