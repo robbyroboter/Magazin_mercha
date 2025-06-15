@@ -1,4 +1,4 @@
-package xyz.demorgan.userservice.store.dto.Internal;
+package xyz.demorgan.userservice.store.dto;
 
 import lombok.*;
 
@@ -9,8 +9,9 @@ import java.util.Set;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class UserRoleDTO {
+public class UserToJWTDTO {
     private Integer userId;
+    private String username;
     private Set<String> roleNames;
 
 }

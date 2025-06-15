@@ -1,4 +1,4 @@
-package xyz.demorgan.userservice.store.dto.Internal;
+package xyz.demorgan.userservice.store.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotNull;

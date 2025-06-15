@@ -1,15 +1,13 @@
-package xyz.demorgan.userservice.service.internal.Impl;
+package xyz.demorgan.userservice.service.Impl;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import xyz.demorgan.userservice.store.dto.Internal.*;
-import xyz.demorgan.userservice.store.dto.UserProfileDTO;
-import xyz.demorgan.userservice.store.entity.Role;
-import xyz.demorgan.userservice.store.entity.User;
+import xyz.demorgan.userservice.service.UserServiceInternal;
+import xyz.demorgan.userservice.store.dto.*;
+import xyz.demorgan.userservice.store.entity.*;
 import xyz.demorgan.userservice.store.mapper.UserMapper;
-import xyz.demorgan.userservice.store.repo.RoleRepository;
-import xyz.demorgan.userservice.store.repo.UserRepository;
+import xyz.demorgan.userservice.store.repo.*;
 
 import java.util.NoSuchElementException;
 import java.util.Set;
@@ -17,14 +15,20 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class UserServiceInternalImpl {
+public class UserServiceInternalImpl implements UserServiceInternal {
 
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final UserMapper userMapper;
 
+    @Override
+    public UserProfileDTO getUserProfile(Integer userId) {
+        User user = getUserById(userId);
+        return userMapper.toProfileDTO(user);
+    }
+
     @Transactional
-    public UserProfileDTO createUser(UserCreateDTO dto) {
+    public UserToJWTDTO createUser(UserCreateDTO dto) {
 
         if (userRepository.existsByUsername(dto.getUsername())) {
             throw new IllegalArgumentException("Имя пользователя уже занято");
@@ -38,19 +42,19 @@ public class UserServiceInternalImpl {
                 .roles(resolveRoles(dto.getRoleNames()))
                 .build();
 
-        return userMapper.toProfileDTO(userRepository.save(user));
+        return userMapper.toJWTDTO(userRepository.save(user));
     }
 
     @Transactional(readOnly = true)
-    public UserProfileDTO authenticateUser(UserAuthDTO dto) {
+    public UserToJWTDTO authenticateUser(UserAuthDTO dto) {
         User user = userRepository.findByUsername(dto.getUsername())
                 .filter(u -> u.getPasswordHash().equals(dto.getPasswordHash()))
                 .orElseThrow(() -> new NoSuchElementException("Неверный логин или пароль"));
-        return userMapper.toProfileDTO(user);
+        return userMapper.toJWTDTO(user);
     }
 
     @Transactional
-    public UserProfileDTO updateUserProfile(UserUpdateDPO dto) {
+    public UserToJWTDTO updateUserProfile(UserUpdateDPO dto) {
         User user = getUserById(dto.id());
 
         User.UserBuilder builder = user.toBuilder();
@@ -65,11 +69,11 @@ public class UserServiceInternalImpl {
         dto.phone().ifPresent(builder::phone);
 
         User updatedUser = userRepository.save(builder.build());
-        return userMapper.toProfileDTO(updatedUser);
+        return userMapper.toJWTDTO(updatedUser);
     }
 
     @Transactional
-    public UserRoleDTO updateUserSecurity(UserSecurityUpdateDTO dto) {
+    public UserToJWTDTO updateUserSecurity(UserSecurityUpdateDTO dto) {
         if (dto.newPassword().isEmpty() && dto.newRoleNames().isEmpty()) {
             throw new IllegalArgumentException("Не указаны данные для обновления");
         }
@@ -82,7 +86,7 @@ public class UserServiceInternalImpl {
                 builder.roles(resolveRoles(roles)));
 
         User updatedUser = userRepository.save(builder.build());
-        return userMapper.toRoleDTO(updatedUser);
+        return userMapper.toJWTDTO(updatedUser);
     }
 
     @Transactional

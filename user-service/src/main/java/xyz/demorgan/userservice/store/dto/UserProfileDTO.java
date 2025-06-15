@@ -12,6 +12,8 @@ import java.util.Set;
 public class UserProfileDTO {
     private Integer userId;
     private String username;
-    private String password;
+    private String name;
+    private String email;
+    private String phone;
     private Set<String> roleNames;
 }

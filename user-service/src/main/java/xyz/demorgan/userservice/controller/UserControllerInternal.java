@@ -1,40 +1,43 @@
-package xyz.demorgan.userservice.controller.internal;
+package xyz.demorgan.userservice.controller;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import xyz.demorgan.userservice.service.internal.Impl.UserServiceInternalImpl;
-import xyz.demorgan.userservice.store.dto.Internal.*;
-import xyz.demorgan.userservice.store.dto.UserProfileDTO;
-import xyz.demorgan.userservice.store.dto.Internal.UserRoleDTO;
+import xyz.demorgan.userservice.service.Impl.UserServiceInternalImpl;
+import xyz.demorgan.userservice.store.dto.*;
 
 @RestController
-@RequestMapping("/internal/users")
+@RequestMapping("/users")
 @RequiredArgsConstructor
 public class UserControllerInternal {
 
     private final UserServiceInternalImpl userService;
 
+    @GetMapping("{userId}")
+    public ResponseEntity<UserProfileDTO> getUserProfile(@PathVariable Integer userId) {
+        return ResponseEntity.ok(userService.getUserProfile(userId));
+    }
+
     @PostMapping
-    public ResponseEntity<UserProfileDTO> createUser(@RequestBody @Valid UserCreateDTO dto) {
+    public ResponseEntity<UserToJWTDTO> createUser(@RequestBody @Valid UserCreateDTO dto) {
         return ResponseEntity.ok(userService.createUser(dto));
     }
 
     @PostMapping("/auth")
-    public ResponseEntity<UserProfileDTO> authenticateUser(@RequestBody @Valid UserAuthDTO dto) {
+    public ResponseEntity<UserToJWTDTO> authenticateUser(@RequestBody @Valid UserAuthDTO dto) {
         return ResponseEntity.ok(userService.authenticateUser(dto));
     }
 
     @PatchMapping("/profile/{userId}")
-    public ResponseEntity<UserProfileDTO> updateProfile(
+    public ResponseEntity<UserToJWTDTO> updateProfile(
             @PathVariable Integer userId,
             @RequestBody @Valid UserUpdateDPO dto) {
         return ResponseEntity.ok(userService.updateUserProfile(dto));
     }
 
     @PatchMapping("/security/{userId}")
-    public ResponseEntity<UserRoleDTO> updateSecurity(
+    public ResponseEntity<UserToJWTDTO> updateSecurity(
             @PathVariable Integer userId,
             @RequestBody @Valid UserSecurityUpdateDTO dto) {
         return ResponseEntity.ok(userService.updateUserSecurity(dto));
