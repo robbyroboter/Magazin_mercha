@@ -26,6 +26,14 @@ spring:
 #          filters:
 #            - RewritePath=/api/service-a/(?<segment>.*), /api/service-b/$\{segment}
 
+feign:
+  client:
+    config:
+      default:
+        connectTimeout: 5000
+        readTimeout: 5000
+
+
 eureka:
   client:
     service-url:
