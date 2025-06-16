@@ -1,8 +1,9 @@
 package xyz.demorgan.userservice.store.mapper;
 
 import org.mapstruct.*;
-import xyz.demorgan.userservice.store.dto.Internal.*;
+import xyz.demorgan.userservice.store.dto.UserCreateDTO;
 import xyz.demorgan.userservice.store.dto.UserProfileDTO;
+import xyz.demorgan.userservice.store.dto.UserToJWTDTO;
 import xyz.demorgan.userservice.store.entity.Role;
 import xyz.demorgan.userservice.store.entity.User;
 
@@ -23,7 +24,7 @@ public interface UserMapper {
 
     @Mapping(target = "userId", source = "id")
     @Mapping(target = "roleNames", source = "roles")
-    UserRoleDTO toRoleDTO(User user);
+    UserToJWTDTO toJWTDTO(User user);
 
     default Set<String> mapRolesToRoleNames(Set<Role> roles) {
         if (roles == null) {
