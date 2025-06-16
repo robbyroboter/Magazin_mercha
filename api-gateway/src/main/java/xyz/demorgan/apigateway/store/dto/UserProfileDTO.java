@@ -4,14 +4,11 @@ import lombok.*;
 
 import java.util.Set;
 
-@Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
+@Getter @Setter
+@NoArgsConstructor @AllArgsConstructor @Builder
 public class UserProfileDTO {
     private Integer userId;
     private String username;
-    private String password;
+    private String passwordHash;
     private Set<String> roleNames;
 }
