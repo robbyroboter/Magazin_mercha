@@ -15,6 +15,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.List;
 
 @Component
 @RequiredArgsConstructor
@@ -31,59 +32,84 @@ public class JwtFilter extends OncePerRequestFilter {
                                     HttpServletResponse response,
                                     FilterChain filterChain)
             throws ServletException, IOException {
+        log.info("Processing JWT filter for request: {}", request.getRequestURI());
 
-        // Пропускаем preflight и публичные эндпоинты
-        String path = request.getRequestURI();
-        if ("OPTIONS".equalsIgnoreCase(request.getMethod())
-                || path.startsWith("/auth/")) {
+        if (isPreflightOrPublicEndpoint(request)) {
             filterChain.doFilter(request, response);
             return;
         }
 
-        // CORS-заголовки
-        response.setHeader("Access-Control-Allow-Origin", request.getHeader("Origin"));
-        response.setHeader("Access-Control-Allow-Credentials", "true");
+        setCorsHeaders(request, response);
 
-        String header = request.getHeader(AUTH_HEADER);
-        String token = null;
-        String username = null;
-
-        if (header != null && header.startsWith(TOKEN_PREFIX)) {
-            token = header.substring(TOKEN_PREFIX.length());
-            try {
-                if (jwtTokenUtils.validateToken(token)) {
-                    username = jwtTokenUtils.getUsernameFromToken(token);
-                }
-            } catch (ExpiredJwtException e) {
-                log.warn("JWT expired: {}", e.getMessage());
-                sendError(response, HttpServletResponse.SC_UNAUTHORIZED, "Token expired");
-                return;
-            } catch (JwtException e) {
-                log.warn("JWT invalid: {}", e.getMessage());
-                sendError(response, HttpServletResponse.SC_UNAUTHORIZED, "Invalid token");
-                return;
-            } catch (Exception e) {
-                log.error("JWT handling error: {}", e.getMessage());
-                sendError(response, HttpServletResponse.SC_UNAUTHORIZED, "Invalid token");
-                return;
-            }
+        String token = extractToken(request.getHeader(AUTH_HEADER));
+        if (token == null) {
+            filterChain.doFilter(request, response);
+            return;
         }
 
-        // Если токен валиден и пользователь ещё не в контексте
-        if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-            var authorities = jwtTokenUtils.getRolesFromToken(token).stream()
-                    .map(SimpleGrantedAuthority::new)
-                    .toList();
-
-            var authToken = new UsernamePasswordAuthenticationToken(
-                    username,
-                    null,
-                    authorities
-            );
-            SecurityContextHolder.getContext().setAuthentication(authToken);
+        try {
+            processTokenAuthentication(token, response);
+        } catch (ExpiredJwtException e) {
+            log.warn("JWT expired: {}", e.getMessage());
+            sendError(response, HttpServletResponse.SC_UNAUTHORIZED, "Token expired");
+            return;
+        } catch (JwtException e) {
+            log.warn("JWT invalid: {}", e.getMessage());
+            sendError(response, HttpServletResponse.SC_UNAUTHORIZED, "Invalid token");
+            return;
+        } catch (Exception e) {
+            log.error("JWT handling error: {}", e.getMessage());
+            sendError(response, HttpServletResponse.SC_UNAUTHORIZED, "Invalid token");
+            return;
         }
+        log.info("Successfully processed JWT filter for request: {}", request.getRequestURI());
+
+        String userInfo = String.format("USER-ID=%s; USER-ROLES=%s; USER-NAME=%s",
+                jwtTokenUtils.getUserIdFromToken(token),
+                String.join(",", jwtTokenUtils.getRolesFromToken(token)),
+                jwtTokenUtils.getUsernameFromToken(token));
+        response.setHeader("USER-INFO", userInfo);
+
 
         filterChain.doFilter(request, response);
+    }
+
+    private boolean isPreflightOrPublicEndpoint(HttpServletRequest request) {
+        String path = request.getRequestURI();
+        return "OPTIONS".equalsIgnoreCase(request.getMethod()) || path.startsWith("/auth/");
+    }
+
+    private void setCorsHeaders(HttpServletRequest request, HttpServletResponse response) {
+        response.setHeader("Access-Control-Allow-Origin", request.getHeader("Origin"));
+        response.setHeader("Access-Control-Allow-Credentials", "true");
+    }
+
+    private String extractToken(String header) {
+        if (header != null && header.startsWith(TOKEN_PREFIX)) {
+            return header.substring(TOKEN_PREFIX.length());
+        }
+        return null;
+    }
+
+    private void processTokenAuthentication(String token, HttpServletResponse response) {
+        if (jwtTokenUtils.isTokenExpired(token)) {
+            throw new ExpiredJwtException(null, null, "Token expired");
+        }
+
+        String username = jwtTokenUtils.getUsernameFromToken(token);
+        if (username == null || SecurityContextHolder.getContext().getAuthentication() != null) {
+            return;
+        }
+
+        List<SimpleGrantedAuthority> authorities = jwtTokenUtils.getRolesFromToken(token).stream()
+                .map(SimpleGrantedAuthority::new)
+                .toList();
+
+        UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
+                username, null, authorities);
+        SecurityContextHolder.getContext().setAuthentication(authToken);
+
+        log.info("JWT authenticated: {}", username);
     }
 
     private void sendError(HttpServletResponse response, int status, String message) throws IOException {

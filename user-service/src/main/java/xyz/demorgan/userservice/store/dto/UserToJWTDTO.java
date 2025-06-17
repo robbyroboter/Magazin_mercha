@@ -13,5 +13,4 @@ public class UserToJWTDTO {
     private Integer userId;
     private String username;
     private Set<String> roleNames;
-
 }

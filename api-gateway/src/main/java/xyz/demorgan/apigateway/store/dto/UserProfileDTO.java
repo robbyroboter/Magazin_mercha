@@ -9,6 +9,6 @@ import java.util.Set;
 public class UserProfileDTO {
     private Integer userId;
     private String username;
-    private String passwordHash;
+    private String password;
     private Set<String> roleNames;
 }

@@ -15,7 +15,7 @@ import java.util.stream.Collectors;
         componentModel = MappingConstants.ComponentModel.SPRING)
 public interface UserMapper {
 
-    @Mapping(target = "passwordHash", source = "passwordHash")
+    @Mapping(target = "password", source = "password")
     User toEntityFromCreateDTO(UserCreateDTO userCreateDTO);
 
     @Mapping(target = "userId", source = "id")

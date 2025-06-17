@@ -2,14 +2,15 @@ package xyz.demorgan.apigateway.store.dto;
 
 import lombok.*;
 
+import java.util.Set;
+
 
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
 public class UserToJWTDTO {
-    private String token;
-    private String refreshToken;
-    private long expiresAt;
+    private Integer userId;
+    private String username;
+    private Set<String> roleNames;
 }

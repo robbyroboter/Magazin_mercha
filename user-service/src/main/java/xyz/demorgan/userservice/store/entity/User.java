@@ -29,9 +29,9 @@ public class User {
     @Column(nullable = false, unique = true)
     String username;
 
-    @Column(name = "pass_hash", nullable = false)
+    @Column(name = "password", nullable = false)
     @JsonIgnore
-    String passwordHash;
+    String password;
 
     String name;
 

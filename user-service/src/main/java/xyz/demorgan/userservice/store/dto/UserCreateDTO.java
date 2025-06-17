@@ -20,7 +20,7 @@ public class UserCreateDTO {
     private String username;
 
     @NotBlank(message = "Пароль  не может быть пустым")
-    private String passwordHash;
+    private String password;
 
     @Size(max = 100, message = "Имя не может быть длинее 100 символов")
     private String name;

@@ -26,10 +26,10 @@ public class UserDetailService implements UserDetailsService {
         }
         return User.builder()
                 .username(dto.getUsername())
-                .password(dto.getPasswordHash())
+                .password(dto.getPassword())
                 .authorities(
                         dto.getRoleNames().stream()
-                                .map(role -> new SimpleGrantedAuthority("ROLE_" + role.toUpperCase()))
+                                .map(role -> new SimpleGrantedAuthority(role.toUpperCase()))
                                 .collect(Collectors.toList())
                 )
                 .build();
