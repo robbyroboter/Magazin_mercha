@@ -16,6 +16,6 @@ public class UserAuthDTO {
     private String username;
 
     @NotBlank(message = "Пароль  не может быть пустым")
-    private String passwordHash;
+    private String password;
 
 }

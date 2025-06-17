@@ -1,29 +1,25 @@
 package xyz.demorgan.apigateway.config.jwt;
 
-import io.jsonwebtoken.*;
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
+import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.stereotype.Component;
 import xyz.demorgan.apigateway.exceptions.JwtValidationException;
 import xyz.demorgan.apigateway.store.dto.UserProfileDTO;
+import xyz.demorgan.apigateway.store.dto.UserToJWTDTO;
 
 import javax.crypto.SecretKey;
 import java.time.Duration;
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Component
 public class JwtTokenUtils {
 
-    private final Duration lifetime = Duration.ofDays(1);
+    private final Duration lifetime = Duration.ofDays(30);
+    private final SecretKey secretKey = Jwts.SIG.HS256.key().build();
 
-    private final SecretKey secretKey;
-
-    public JwtTokenUtils() {
-        String secret = "your-very-secret-key-which-should-be-at-least-32-bytes-long!";
-        this.secretKey = Keys.hmacShaKeyFor(secret.getBytes());
-    }
-
-    public String generateUserToken(UserProfileDTO user) {
+    public String generateUserToken(UserToJWTDTO user) {
         Map<String, Object> claims = new HashMap<>();
         claims.put("id", user.getUserId());
         claims.put("roles", user.getRoleNames());
@@ -33,44 +29,64 @@ public class JwtTokenUtils {
         Date expiration = new Date(issuedAt.getTime() + lifetime.toMillis());
 
         return Jwts.builder()
-                .setSubject(user.getUsername())
-                .setIssuer("api-gateway")
-                .addClaims(claims)
-                .setIssuedAt(issuedAt)
-                .setExpiration(expiration)
-                .signWith(secretKey, SignatureAlgorithm.HS256)
+                .subject(user.getUsername())
+                .issuer("api-gateway")
+                .claims(claims)
+                .issuedAt(issuedAt)
+                .expiration(expiration)
+                .signWith(secretKey)
                 .compact();
     }
 
     public String getUsernameFromToken(String token) {
-        return getAllClaims(token).getSubject();
+        Claims claims = getAllClaimsFromToken(token);
+        if (claims == null) {
+            throw new JwtValidationException("Claims is null");
+        }
+        return claims.getSubject();
     }
 
     public Integer getUserIdFromToken(String token) {
-        return getAllClaims(token).get("id", Integer.class);
+        Claims claims = getAllClaimsFromToken(token);
+        if (claims == null) {
+            throw new JwtValidationException("Claims is null");
+        }
+        return claims.get("id", Integer.class);
     }
 
-    @SuppressWarnings("unchecked")
     public List<String> getRolesFromToken(String token) {
-        Object raw = getAllClaims(token).get("roles");
-        if (raw instanceof Collection<?>) {
-            return ((Collection<?>) raw).stream()
-                    .map(Object::toString)
-                    .collect(Collectors.toList());
+        Claims claims = getAllClaimsFromToken(token);
+        if (claims == null) {
+            throw new JwtValidationException("Claims is null");
         }
-        return Collections.emptyList();
+
+        List<?> rolesList = claims.get("roles", List.class);
+        if (rolesList == null) {
+            return Collections.emptyList();
+        }
+
+        List<String> roles = new ArrayList<>();
+        for (Object roleObj : rolesList) {
+            if (roleObj instanceof String) {
+                roles.add((String) roleObj);
+            } else {
+                throw new JwtValidationException("Role is not a String");
+            }
+        }
+
+        return roles;
     }
 
-    public boolean validateToken(String token) {
-        try {
-            getAllClaims(token);
-            return true;
-        } catch (JwtException | IllegalArgumentException ex) {
-            return false;
+    public boolean isTokenExpired(String token) {
+        Claims claims = getAllClaimsFromToken(token);
+        if (claims == null) {
+            throw new JwtValidationException("Claims is null");
         }
+        Date expiration = claims.getExpiration();
+        return expiration != null && expiration.before(new Date());
     }
 
-    private Claims getAllClaims(String token) {
+    private Claims getAllClaimsFromToken(String token) {
         try {
             return Jwts.parser()
                     .verifyWith(secretKey)

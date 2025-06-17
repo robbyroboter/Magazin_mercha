@@ -29,6 +29,6 @@ public class OpenApiConfig {
                                 .name("""
                                             Dev Team Lead - @Demorganbtw
                                             """)
-                                .url("https://t.me/Demorganbtw")));
+                                ));
     }
 }

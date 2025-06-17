@@ -46,7 +46,9 @@ public class WebSecurityConfiguration {
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/auth/**").permitAll()
-                        .anyRequest().authenticated()
+                        .requestMatchers("/auth/**").permitAll()
+                        .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
+                        .anyRequest().permitAll()
                 )
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -97,9 +99,7 @@ public class WebSecurityConfiguration {
     @Bean
     public AuthenticationManager authenticationManager(
             DaoAuthenticationProvider userAuthenticationProvider) {
-        return new ProviderManager(List.of(
-                userAuthenticationProvider
-        ));
+        return new ProviderManager(userAuthenticationProvider);
     }
 
     @Bean

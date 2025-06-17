@@ -1,6 +1,7 @@
 package xyz.demorgan.userservice.service.Impl;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import xyz.demorgan.userservice.service.UserServiceInternal;
@@ -20,6 +21,7 @@ public class UserServiceInternalImpl implements UserServiceInternal {
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final UserMapper userMapper;
+    private final PasswordEncoder passwordEncoder;
 
     @Override
     public UserProfileDTO getUserProfile(Integer userId) {
@@ -48,7 +50,7 @@ public class UserServiceInternalImpl implements UserServiceInternal {
     @Transactional(readOnly = true)
     public UserToJWTDTO authenticateUser(UserAuthDTO dto) {
         User user = userRepository.findByUsername(dto.getUsername())
-                .filter(u -> u.getPasswordHash().equals(dto.getPasswordHash()))
+                .filter(u -> passwordEncoder.matches(dto.getPassword(), u.getPassword()))
                 .orElseThrow(() -> new NoSuchElementException("Неверный логин или пароль"));
         return userMapper.toJWTDTO(user);
     }
@@ -81,7 +83,7 @@ public class UserServiceInternalImpl implements UserServiceInternal {
         User user = getUserById(dto.userId());
 
         User.UserBuilder builder = user.toBuilder();
-        dto.newPassword().ifPresent(builder::passwordHash);
+        dto.newPassword().ifPresent(builder::password);
         dto.newRoleNames().ifPresent(roles ->
                 builder.roles(resolveRoles(roles)));
 

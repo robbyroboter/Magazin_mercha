@@ -48,6 +48,11 @@ public class EmailServiceImpl implements EmailService {
             helper.setText(htmlContent, true);
 
             javaMailSender.send(mimeMessage);
+
+            if (acknowledgment != null) {
+                acknowledgment.acknowledge();
+            }
+
             log.info("Email sent successfully to {} for order ID: {}", event.getEmail(), event.getOrderId());
 
         } catch (MessagingException e) {
