@@ -64,11 +64,9 @@ public class JwtFilter extends OncePerRequestFilter {
         }
         log.info("Successfully processed JWT filter for request: {}", request.getRequestURI());
 
-        String userInfo = String.format("USER-ID=%s; USER-ROLES=%s; USER-NAME=%s",
-                jwtTokenUtils.getUserIdFromToken(token),
-                String.join(",", jwtTokenUtils.getRolesFromToken(token)),
-                jwtTokenUtils.getUsernameFromToken(token));
-        response.setHeader("USER-INFO", userInfo);
+        response.setHeader("USER-ID", jwtTokenUtils.getUserIdFromToken(token).toString());
+        response.setHeader("USER-ROLES", String.join(",", jwtTokenUtils.getRolesFromToken(token)));
+        response.setHeader("USER-NAME", jwtTokenUtils.getUsernameFromToken(token));
 
 
         filterChain.doFilter(request, response);
@@ -76,7 +74,7 @@ public class JwtFilter extends OncePerRequestFilter {
 
     private boolean isPreflightOrPublicEndpoint(HttpServletRequest request) {
         String path = request.getRequestURI();
-        return "OPTIONS".equalsIgnoreCase(request.getMethod()) || path.startsWith("/auth/");
+        return "OPTIONS".equalsIgnoreCase(request.getMethod()) || path.equals("/auth/login") || path.equals("/auth/register");
     }
 
     private void setCorsHeaders(HttpServletRequest request, HttpServletResponse response) {
