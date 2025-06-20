@@ -7,36 +7,43 @@ spring:
 
   cloud:
     gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
       routes:
         - id: auth-service
           uri: lb://auth-service
           predicates:
-            - Path=/auth-service/api/**
+            - Path=/auth-service/**
           filters:
             - PreserveHostHeader
 
         - id: user-service
           uri: lb://user-service
           predicates:
-            - Path=/user-service/api/**
+            - Path=/user-service/**
           filters:
             - PreserveHostHeader
 
         - id: payment-service
           uri: lb://payment-service
           predicates:
-            - Path=/payment-service/api/**
+            - Path=/payment-service/**
           filters:
             - PreserveHostHeader
 
         - id: product-service
           uri: lb://product-service
           predicates:
-            - Path=/product-service/api/**
+            - Path=/product-service/**
           filters:
             - PreserveHostHeader
-
 eureka:
   client:
     service-url:
       defaultZone: http://localhost:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true
+  instance:
+    prefer-ip-address: true
