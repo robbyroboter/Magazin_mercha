@@ -10,6 +10,7 @@ import xyz.demorgan.authservice.store.dto.UserToJWTDTO;
 
 
 import javax.crypto.SecretKey;
+import javax.crypto.spec.SecretKeySpec;
 import java.time.Duration;
 import java.util.*;
 
@@ -17,8 +18,13 @@ import java.util.*;
 public class JwtTokenUtils {
 
     private final Duration lifetime = Duration.ofDays(30);
-    @Value("${jwt.secret}")
+
     private SecretKey secretKey;
+
+    @Value("${jwt.secret}")
+    public void setSecretKey(String secret) {
+        this.secretKey = new SecretKeySpec(secret.getBytes(), "HmacSHA256");
+    }
 
     public String generateUserToken(UserToJWTDTO user) {
         Map<String, Object> claims = new HashMap<>();
