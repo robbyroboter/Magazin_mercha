@@ -3,6 +3,7 @@ package xyz.demorgan.userservice.store.dto;
 import lombok.*;
 
 import java.util.Set;
+import java.util.UUID;
 
 @Getter
 @Setter
@@ -10,7 +11,7 @@ import java.util.Set;
 @AllArgsConstructor
 @Builder
 public class UserProfileDTO {
-    private Integer userId;
+    private UUID userId;
     private String username;
     private String name;
     private String email;

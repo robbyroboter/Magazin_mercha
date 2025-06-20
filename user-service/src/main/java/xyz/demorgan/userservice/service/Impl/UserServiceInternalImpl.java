@@ -12,6 +12,7 @@ import xyz.demorgan.userservice.store.repo.*;
 
 import java.util.NoSuchElementException;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
@@ -24,7 +25,7 @@ public class UserServiceInternalImpl implements UserServiceInternal {
     private final PasswordEncoder passwordEncoder;
 
     @Override
-    public UserProfileDTO getUserProfile(Integer userId) {
+    public UserProfileDTO getUserProfile(UUID userId) {
         User user = getUserById(userId);
         return userMapper.toProfileDTO(user);
     }
@@ -92,7 +93,7 @@ public class UserServiceInternalImpl implements UserServiceInternal {
     }
 
     @Transactional
-    public void deleteUser(Integer userId) {
+    public void deleteUser(UUID userId) {
         if (!userRepository.existsById(userId)) {
             throw new NoSuchElementException("Пользователь не найден");
         }
@@ -100,7 +101,7 @@ public class UserServiceInternalImpl implements UserServiceInternal {
     }
 
 
-    private User getUserById(Integer id) {
+    private User getUserById(UUID id) {
         return userRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Пользователь не найден"));
     }

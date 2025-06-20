@@ -7,6 +7,8 @@ import org.springframework.web.bind.annotation.*;
 import xyz.demorgan.userservice.service.Impl.UserServiceInternalImpl;
 import xyz.demorgan.userservice.store.dto.*;
 
+import java.util.UUID;
+
 @RestController
 @RequestMapping("/users")
 @RequiredArgsConstructor
@@ -15,7 +17,7 @@ public class UserControllerInternal {
     private final UserServiceInternalImpl userService;
 
     @GetMapping("{userId}")
-    public ResponseEntity<UserProfileDTO> getUserProfile(@PathVariable Integer userId) {
+    public ResponseEntity<UserProfileDTO> getUserProfile(@PathVariable UUID userId) {
         return ResponseEntity.ok(userService.getUserProfile(userId));
     }
 
@@ -29,22 +31,20 @@ public class UserControllerInternal {
         return ResponseEntity.ok(userService.authenticateUser(dto));
     }
 
-    @PatchMapping("/profile/{userId}")
+    @PatchMapping("/profile")
     public ResponseEntity<UserToJWTDTO> updateProfile(
-            @PathVariable Integer userId,
             @RequestBody @Valid UserUpdateDPO dto) {
         return ResponseEntity.ok(userService.updateUserProfile(dto));
     }
 
-    @PatchMapping("/security/{userId}")
+    @PatchMapping("/security")
     public ResponseEntity<UserToJWTDTO> updateSecurity(
-            @PathVariable Integer userId,
             @RequestBody @Valid UserSecurityUpdateDTO dto) {
         return ResponseEntity.ok(userService.updateUserSecurity(dto));
     }
 
     @DeleteMapping("/{userId}")
-    public ResponseEntity<Void> deleteUser(@PathVariable Integer userId) {
+    public ResponseEntity<Void> deleteUser(@PathVariable UUID userId) {
         userService.deleteUser(userId);
         return ResponseEntity.noContent().build();
     }
