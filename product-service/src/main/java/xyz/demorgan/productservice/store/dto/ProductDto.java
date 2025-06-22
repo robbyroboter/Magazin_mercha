@@ -2,6 +2,7 @@ package xyz.demorgan.productservice.store.dto;
 
 import lombok.Value;
 
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -13,6 +14,6 @@ public class ProductDto {
     Long code;
     String name;
     Double price;
-    String photo;
+    List<String> photo;
     String description;
 }

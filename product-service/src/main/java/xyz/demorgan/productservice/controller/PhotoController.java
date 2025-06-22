@@ -1,0 +1,29 @@
+package xyz.demorgan.productservice.controller;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+import xyz.demorgan.productservice.service.PhotoStorageService;
+import xyz.demorgan.productservice.service.ProductService;
+
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/products/{productId}/photos")
+@RequiredArgsConstructor
+public class PhotoController {
+
+    private final PhotoStorageService storageService;
+    private final ProductService productService;
+
+    @PostMapping
+    public ResponseEntity<String> uploadPhoto(
+            @PathVariable UUID productId,
+            @RequestParam("file") MultipartFile file
+    ) throws Exception {
+        String url = storageService.uploadPhoto(file);
+        productService.addPhotoUrl(productId, url);
+        return ResponseEntity.ok(url);
+    }
+}

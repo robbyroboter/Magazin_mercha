@@ -14,7 +14,7 @@
       </jdbc-additional-properties>
       <working-dir>$ProjectFileDir$</working-dir>
     </data-source>
-    <data-source source="LOCAL" name="user_db" uuid="dce92743-3bf0-40ad-a962-8e2fdf00fb34">
+    <data-source source="LOCAL" name="user_db" uuid="beecc294-7708-4468-a7d5-d924e4110fdf">
       <driver-ref>postgresql</driver-ref>
       <synchronize>true</synchronize>
       <jdbc-driver>org.postgresql.Driver</jdbc-driver>

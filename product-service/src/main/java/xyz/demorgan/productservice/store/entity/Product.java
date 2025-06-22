@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @Getter
@@ -25,8 +27,12 @@ public class Product {
     @Column(name = "price")
     private Double price;
 
-    @Column(name = "photo")
-    private String photo;
+    @ElementCollection
+    @CollectionTable(name = "product_photos",
+            joinColumns = @JoinColumn(name = "product_id"))
+    @Column(name = "photo_url")
+    private List<String> photo = new ArrayList<>();
+
 
     @Column(name = "description")
     private String description;

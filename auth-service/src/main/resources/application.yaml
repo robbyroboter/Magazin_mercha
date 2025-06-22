@@ -1,6 +1,21 @@
+spring:
+  application:
+    name: auth-service
+
+jwt:
+  secret: ${JWT_SECRET:0LrQsNC60LbQtdGP0YPRgdGC0LDQu9C/0L7QvNC+0LPQuNCz0L7RgdC/0L7QtNC4}
+
 server:
+  port: 8085
 
 eureka:
   client:
     service-url:
       defaultZone: http://localhost:8761/eureka/
+
+springdoc:
+  swagger-ui:
+    path: /docs
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
