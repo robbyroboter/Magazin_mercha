@@ -5,11 +5,12 @@ import jakarta.validation.constraints.NotNull;
 
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 
 public record UserSecurityUpdateDTO(
 
         @NotNull
-        Integer userId,
+        UUID userId,
 
         Optional<String> newPassword,
 

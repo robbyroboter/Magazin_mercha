@@ -60,3 +60,5 @@ springdoc:
     enabled: true
     path: /v3/api-docs
 
+jwt:
+  secret: ${JWT_SECRET:0LrQsNC60LbQtdGP0YPRgdGC0LDQu9C/0L7QvNC+0LPQuNCz0L7RgdC/0L7QtNC4}

@@ -3,6 +3,7 @@ package xyz.demorgan.userservice.store.dto;
 import lombok.*;
 
 import java.util.Set;
+import java.util.UUID;
 
 
 @Getter
@@ -10,7 +11,7 @@ import java.util.Set;
 @NoArgsConstructor
 @AllArgsConstructor
 public class UserToJWTDTO {
-    private Integer userId;
+    private UUID userId;
     private String username;
     private Set<String> roleNames;
 }

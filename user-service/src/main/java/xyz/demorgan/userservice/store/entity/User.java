@@ -9,12 +9,13 @@ import org.hibernate.annotations.CreationTimestamp;
 import java.time.Instant;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.UUID;
 
 @Entity
 @Table(name = "\"user\"")
 @Getter
 @Setter(AccessLevel.PRIVATE)
-@ToString(exclude = {"passwordHash", "email", "phone", "roles"})
+@ToString(exclude = {"password", "email", "phone", "roles"})
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 @Builder(toBuilder = true)
@@ -24,7 +25,7 @@ public class User {
     @Id
     @Setter(AccessLevel.NONE)
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Integer id;
+    UUID id;
 
     @Column(nullable = false, unique = true)
     String username;

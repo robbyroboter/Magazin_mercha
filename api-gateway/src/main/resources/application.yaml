@@ -5,44 +5,45 @@ spring:
   application:
     name: api-gateway
 
-zuul:
-  routes:
-    auth-service:
-      path: /auth/**
-      url: http://localhost:8080
-      strip-prefix: true
-    user-service:
-      path: /user-service/api/**
-      service-id: user-service
-    payment-service:
-      path: /payment-service/**
-      service-id: payment-service
-      strip-prefix: false
-    product-service:
-      path: /product-service/api/**
-      service-id: product-service
-  add-proxy-headers: true
-  sensitive-headers: [ ]
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      routes:
+        - id: auth-service
+          uri: lb://auth-service
+          predicates:
+            - Path=/auth-service/**
+          filters:
+            - PreserveHostHeader
 
+        - id: user-service
+          uri: lb://user-service
+          predicates:
+            - Path=/user-service/**
+          filters:
+            - PreserveHostHeader
+
+        - id: payment-service
+          uri: lb://payment-service
+          predicates:
+            - Path=/payment-service/**
+          filters:
+            - PreserveHostHeader
+
+        - id: product-service
+          uri: lb://product-service
+          predicates:
+            - Path=/product-service/**
+          filters:
+            - PreserveHostHeader
 eureka:
   client:
     service-url:
       defaultZone: http://localhost:8761/eureka/
-
-feign:
-  client:
-    config:
-      default:
-        connectTimeout: 5000
-        readTimeout: 5000
-
-logging:
-  level:
-    root: info
-
-springdoc:
-  swagger-ui:
-    path: /docs
-  api-docs:
-    enabled: true
-    path: /v3/api-docs
+    register-with-eureka: true
+    fetch-registry: true
+  instance:
+    prefer-ip-address: true
