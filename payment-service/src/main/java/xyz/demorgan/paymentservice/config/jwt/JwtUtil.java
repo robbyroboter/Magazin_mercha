@@ -62,12 +62,12 @@ public class JwtUtil {
         return claims.getSubject();
     }
 
-    public Integer getUserIdFromToken(String token) {
+    public String getUserIdFromToken(String token) {
         Claims claims = getAllClaimsFromToken(token);
         if (claims == null) {
             throw new IllegalArgumentException("Claims is null");
         }
-        return claims.get("id", Integer.class);
+        return claims.get("id", String.class);
     }
 
     private Claims getAllClaimsFromToken(String token) {
