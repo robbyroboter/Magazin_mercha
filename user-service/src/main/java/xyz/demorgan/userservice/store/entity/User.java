@@ -24,7 +24,7 @@ public class User {
 
     @Id
     @Setter(AccessLevel.NONE)
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.AUTO)
     UUID id;
 
     @Column(nullable = false, unique = true)

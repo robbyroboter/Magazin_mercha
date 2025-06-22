@@ -2,6 +2,8 @@ package xyz.demorgan.productservice.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.persistence.EntityNotFoundException;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -93,5 +95,14 @@ public class ProductService {
 
     public void deleteMany(List<UUID> ids) {
         productRepository.deleteAllById(ids);
+    }
+
+    @Transactional
+    public void addPhotoUrl(UUID productId, String url) {
+        Product product = productRepository.findById(productId)
+                .orElseThrow(() -> new EntityNotFoundException("Product not found"));
+        List<String> photos = product.getPhoto();
+        photos.add(url);
+        productRepository.save(product);
     }
 }
