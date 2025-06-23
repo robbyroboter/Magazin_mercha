@@ -34,7 +34,7 @@ public class PhotoStorageService {
     }
 
     public String uploadPhoto(MultipartFile file) throws Exception {
-        String objectName = UUID.randomUUID() + "-" + file.getOriginalFilename();
+        String objectName = UUID.randomUUID() + "-" + file.getOriginalFilename().replace(" ", "_");
         try (InputStream is = file.getInputStream()) {
             minioClient.putObject(
                     PutObjectArgs.builder()

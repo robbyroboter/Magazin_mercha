@@ -8,6 +8,8 @@ import org.springframework.web.multipart.MultipartFile;
 import xyz.demorgan.productservice.service.PhotoStorageService;
 import xyz.demorgan.productservice.service.ProductService;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 
 @RestController
@@ -19,12 +21,14 @@ public class PhotoController {
     private final ProductService productService;
 
     @PostMapping
-    public ResponseEntity<String> uploadPhoto(
+    public ResponseEntity<Map<String, String>> uploadPhoto(
             @PathVariable UUID productId,
             @RequestParam("file") MultipartFile file
     ) throws Exception {
         String url = storageService.uploadPhoto(file);
         productService.addPhotoUrl(productId, url);
-        return ResponseEntity.ok(url);
+        Map<String, String> response = new HashMap<>();
+        response.put("url", url);
+        return ResponseEntity.ok(response);
     }
 }
