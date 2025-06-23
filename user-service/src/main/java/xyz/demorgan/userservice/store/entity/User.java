@@ -12,7 +12,7 @@ import java.util.Set;
 import java.util.UUID;
 
 @Entity
-@Table(name = "\"user\"")
+@Table(name = "users")
 @Getter
 @Setter(AccessLevel.PRIVATE)
 @ToString(exclude = {"password", "email", "phone", "roles"})
@@ -24,7 +24,8 @@ public class User {
 
     @Id
     @Setter(AccessLevel.NONE)
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.UUID)
+    @Column(columnDefinition = "UUID")
     UUID id;
 
     @Column(nullable = false, unique = true)
