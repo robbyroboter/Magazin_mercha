@@ -7,6 +7,8 @@ services:
       args:
         DOCKER_BUILDKIT: 1
     restart: always
+    environment:
+      EUREKA: eureka-server
     ports:
       - "8761:8761"
     healthcheck:
@@ -26,6 +28,8 @@ services:
       args:
         DOCKER_BUILDKIT: 1
     restart: always
+    environment:
+      EUREKA: eureka-server
     ports:
       - "8080:8080"
     healthcheck:
@@ -40,6 +44,31 @@ services:
     labels:
       amplicode.image: springboot
 
+  auth-service:
+    image: auth-service:latest
+    build:
+      context: .
+      dockerfile: auth-service/Dockerfile
+      args:
+        DOCKER_BUILDKIT: 1
+    restart: always
+    environment:
+      EUREKA: eureka-server
+    ports:
+      - "8085:8085"
+    healthcheck:
+      test: wget --no-verbose --tries=1 --spider http://localhost:8085/ || exit 1
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 5
+    depends_on:
+      - eureka-server
+      - api-gateway
+      - postgres
+    labels:
+      amplicode.image: springboot
+
   payment-service:
     image: payment-service:latest
     build:
@@ -49,6 +78,8 @@ services:
         DOCKER_BUILDKIT: 1
     restart: always
     environment:
+      KAFKA: kafka
+      EUREKA: eureka-server
       DB_HOST: postgres
       DB_PORT: 5432
       DB_NAME: payment_service_db
@@ -78,6 +109,8 @@ services:
         DOCKER_BUILDKIT: 1
     restart: always
     environment:
+      CLOUD: minio
+      EUREKA: eureka-server
       DB_HOST: postgres
       DB_PORT: 5432
       DB_NAME: product_service_db
@@ -107,6 +140,8 @@ services:
         DOCKER_BUILDKIT: 1
     restart: always
     environment:
+      CLOUD: minio
+      EUREKA: eureka-server
       DB_HOST: postgres
       DB_PORT: 5432
       DB_NAME: user_service_db
@@ -134,10 +169,10 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres_secret
-      POSTGRES_DB: mydb
     healthcheck:
       test: pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB
       interval: 10s

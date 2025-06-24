@@ -26,7 +26,7 @@ spring:
           starttls:
             enable: false
   kafka:
-    bootstrap-servers: localhost:9092 # kafka:29092 Используйте этот адрес для подключения из контейнера
+    bootstrap-servers: ${KAFKA:localhost}:29092 # kafka:29092 Используйте этот адрес для подключения из контейнера, для локального 9092
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
@@ -51,7 +51,7 @@ spring:
 eureka:
   client:
     service-url:
-      defaultZone: http://localhost:8761/eureka/
+      defaultZone: http://${EUREKA:localhost}:8761/eureka/
 
 springdoc:
   swagger-ui:
