@@ -1,5 +1,5 @@
 server:
-  port: 8081
+  port: ${USER_SERVICE_PORT}
 
 spring:
   application:
@@ -10,9 +10,9 @@ spring:
       minimum-idle: 25
       connection-timeout: 5000
     driver-class-name: org.postgresql.Driver
-    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:Practice-test-user}
-    username: ${DB_USER:postgres}
-    password: ${DB_PASSWORD:134679}
+    url: jdbc:postgresql://${DB_HOST}:${DB_PORT}/${DB_NAME}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
   jpa:
     hibernate:
       ddl-auto: update
@@ -20,4 +20,4 @@ spring:
 eureka:
   client:
     service-url:
-      defaultZone: http://localhost:8761/eureka/
+      defaultZone: ${EUREKA_DEFAULT_ZONE}
