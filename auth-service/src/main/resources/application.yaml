@@ -3,15 +3,15 @@ spring:
     name: auth-service
 
 jwt:
-  secret: ${JWT_SECRET:0LrQsNC60LbQtdGP0YPRgdGC0LDQu9C/0L7QvNC+0LPQuNCz0L7RgdC/0L7QtNC4}
+  secret: ${JWT_SECRET}
 
 server:
-  port: 8085
+  port: ${AUTH_SERVICE_PORT}
 
 eureka:
   client:
     service-url:
-      defaultZone: http://localhost:8761/eureka/
+      defaultZone: ${EUREKA_DEFAULT_ZONE}
 
 springdoc:
   swagger-ui:
