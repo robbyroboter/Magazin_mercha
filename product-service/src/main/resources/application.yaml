@@ -1,5 +1,5 @@
 server:
-  port: 8082
+  port: ${PRODUCT_SERVICE_PORT}
 
 spring:
   application:
@@ -10,9 +10,9 @@ spring:
       minimum-idle: 25
       connection-timeout: 5000
     driver-class-name: org.postgresql.Driver
-    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:product_db}
-    username: ${DB_USER:postgres}
-    password: ${DB_PASSWORD:31702005}
+    url: jdbc:postgresql://${DB_HOST}:${DB_PORT}/${DB_NAME}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
   jpa:
     hibernate:
       ddl-auto: update
@@ -29,17 +29,16 @@ spring:
 eureka:
   client:
     service-url:
-      defaultZone: http://localhost:8761/eureka/
+      defaultZone: ${EUREKA_DEFAULT_ZONE}
 
 cloud:
   aws:
     s3:
-      endpoint: http://localhost:9000
+      endpoint: ${PRODUCT_AWS_S3_ENDPOINT}
       path-style-access: true
       credentials:
-        access-key: minioadmin
-        secret-key: minioadmin
-
+        access-key: ${PRODUCT_AWS_S3_ACCESS_KEY}
+        secret-key: ${PRODUCT_AWS_S3_SECRET_KEY}
 
 springdoc:
   swagger-ui:
@@ -49,4 +48,4 @@ springdoc:
     path: /v3/api-docs
 
 jwt:
-  secret: ${JWT_SECRET:0LrQsNC60LbQtdGP0YPRgdGC0LDQu9C/0L7QvNC+0LPQuNCz0L7RgdC/0L7QtNC4}
+  secret: ${JWT_SECRET}

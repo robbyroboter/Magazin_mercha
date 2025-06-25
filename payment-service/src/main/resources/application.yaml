@@ -1,5 +1,5 @@
 server:
-  port: 8083
+  port: ${PAYMENT_SERVICE_PORT}
 
 spring:
   application:
@@ -10,15 +10,15 @@ spring:
       minimum-idle: 25
       connection-timeout: 5000
     driver-class-name: org.postgresql.Driver
-    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:payment_db}
-    username: ${DB_USER:postgres}
-    password: ${DB_PASSWORD:31702005}
+    url: jdbc:postgresql://${DB_HOST}:${DB_PORT}/${DB_NAME}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
   jpa:
     hibernate:
       ddl-auto: update
   mail:
-    host: localhost
-    port: 1025
+    host: ${PAYMENT_MAIL_HOST}
+    port: ${PAYMENT_MAIL_PORT}
     properties:
       mail:
         smtp:
@@ -26,7 +26,7 @@ spring:
           starttls:
             enable: false
   kafka:
-    bootstrap-servers: localhost:9092 # kafka:29092 Используйте этот адрес для подключения из контейнера
+    bootstrap-servers: ${PAYMENT_KAFKA_BOOTSTRAP}
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
@@ -51,7 +51,7 @@ spring:
 eureka:
   client:
     service-url:
-      defaultZone: http://localhost:8761/eureka/
+      defaultZone: ${EUREKA_DEFAULT_ZONE}
 
 springdoc:
   swagger-ui:
@@ -61,4 +61,4 @@ springdoc:
     path: /v3/api-docs
 
 jwt:
-  secret: ${JWT_SECRET:0LrQsNC60LbQtdGP0YPRgdGC0LDQu9C/0L7QvNC+0LPQuNCz0L7RgdC/0L7QtNC4}
+  secret: ${JWT_SECRET}
