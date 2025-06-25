@@ -1,7 +1,9 @@
 FROM maven:3.9.9 AS builder
-WORKDIR /application
-COPY . .
-RUN --mount=type=cache,target=/root/.m2 mvn clean install -Papi-gateway -Dmaven.test.skip
+WORKDIR /application/api-gateway
+COPY pom.xml /application/pom.xml
+COPY api-gateway/pom.xml ./pom.xml
+COPY api-gateway/src ./src
+RUN --mount=type=cache,target=/root/.m2 mvn clean package -Dmaven.test.skip
 
 FROM bellsoft/liberica-openjre-alpine:22-cds AS layers
 WORKDIR /application

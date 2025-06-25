@@ -1,0 +1,13 @@
+services:
+  postgres-test:
+    extends:
+      service: postgres
+      file: ../docker-compose.yaml
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: user_service_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres_secret
+volumes:
+  postgres_data:

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <title>Ваш чек</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+        }
+        .container {
+            width: 80%;
+            margin: 0 auto;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        h1 {
+            color: #444;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Электронный чек</h1>
+    <p>Здравствуйте!</p>
+    <p>Благодарим вас за использование нашего сервиса. Ниже представлена информация по вашему заказу.</p>
+
+    <p><strong>Номер заказа:</strong> <span th:text="${orderId}">[Номер заказа]</span></p>
+    <p><strong>Номер чека:</strong> <span th:text="${receiptId}">[Номер чека]</span></p>
+    <p>Это письмо было отправлено на адрес: <span th:text="${customerEmail}">[Email клиента]</span>.</p>
+
+    <p>Если у вас есть какие-либо вопросы, пожалуйста, свяжитесь с нашей службой поддержки.</p>
+
+    <p>С уважением,<br/>Команда {тут название нашего мега крутого сервиса}</p>
+</div>
+</body>
+</html>

@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
+  <component name="AmplicodeJpaPluginProjectSettings">
+    <option name="lastSelectedLanguage" value="Java" />
+  </component>
   <component name="AmplicodePersistenceUnitSettings">
     <persistence-units>
       <persistence-unit moduleName="payment-service" name="Default">
@@ -15,6 +18,11 @@
       <persistence-unit moduleName="user-service" name="Default">
         <packages>
           <package value="xyz.demorgan.userservice" />
+        </packages>
+      </persistence-unit>
+      <persistence-unit moduleName="api-gateway" name="Default">
+        <packages>
+          <package value="xyz.demorgan.apigateway" />
         </packages>
       </persistence-unit>
     </persistence-units>
