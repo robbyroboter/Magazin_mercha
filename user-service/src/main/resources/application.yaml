@@ -1,5 +1,5 @@
 server:
-  port: 8081
+  port: ${USER_SERVICE_PORT}
 
 spring:
   application:
@@ -10,42 +10,14 @@ spring:
       minimum-idle: 25
       connection-timeout: 5000
     driver-class-name: org.postgresql.Driver
-    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:Practice-test-user}
-    username: ${DB_USER:postgres}
-    password: ${DB_PASSWORD:134679}
+    url: jdbc:postgresql://${DB_HOST}:${DB_PORT}/${DB_NAME}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
   jpa:
     hibernate:
       ddl-auto: update
-  servlet:
-    multipart:
-      enabled: true
-      max-file-size: 20MB
-      max-request-size: 20MB
-  docker:
-    compose:
-      enabled: false
 
 eureka:
   client:
     service-url:
-      defaultZone: http://${EUREKA:localhost}:8761/eureka/
-
-cloud:
-  aws:
-    s3:
-      endpoint: http://${CLOUD:localhost}:9000
-      path-style-access: true
-      credentials:
-        access-key: minioadmin
-        secret-key: minioadmin
-
-
-springdoc:
-  swagger-ui:
-    path: /docs
-  api-docs:
-    enabled: true
-    path: /v3/api-docs
-
-jwt:
-  secret: ${JWT_SECRET:0LrQsNC60LbQtdGP0YPRgdGC0LDQu9C/0L7QvNC+0LPQuNCz0L7RgdC/0L7QtNC4}
+      defaultZone: ${EUREKA_DEFAULT_ZONE}
