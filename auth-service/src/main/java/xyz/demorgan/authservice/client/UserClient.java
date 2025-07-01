@@ -10,13 +10,13 @@ import xyz.demorgan.authservice.store.dto.UserCreateDTO;
 import xyz.demorgan.authservice.store.dto.UserProfileDTO;
 import xyz.demorgan.authservice.store.dto.UserToJWTDTO;
 
-@FeignClient(name = "user-service", path = "/users")
+@FeignClient(name = "user-service", path = "/auth")
 public interface UserClient {
 
-    @PostMapping
+    @PostMapping("register")
     UserToJWTDTO createUser(@RequestBody UserCreateDTO dto);
 
-    @PostMapping("/auth")
+    @PostMapping("/login")
     UserToJWTDTO authenticateUser(@RequestBody UserAuthDTO dto);
 
     @GetMapping("/by-username/{username}")

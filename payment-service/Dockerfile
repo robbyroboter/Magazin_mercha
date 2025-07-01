@@ -1,7 +1,9 @@
 FROM maven:3.9.9 AS builder
-WORKDIR /application
-COPY . .
-RUN --mount=type=cache,target=/root/.m2 mvn clean install -Ppayment-service -Dmaven.test.skip
+WORKDIR /application/payment-service
+COPY pom.xml /application/pom.xml
+COPY payment-service/pom.xml ./pom.xml
+COPY payment-service/src ./src
+RUN --mount=type=cache,target=/root/.m2 mvn clean package -Dmaven.test.skip
 
 FROM bellsoft/liberica-openjre-alpine:22-cds AS layers
 WORKDIR /application
