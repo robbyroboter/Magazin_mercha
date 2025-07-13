@@ -5,12 +5,14 @@ import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PagedModel;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import xyz.demorgan.productservice.service.ProductService;
 import xyz.demorgan.productservice.store.dto.ProductDto;
 import xyz.demorgan.productservice.store.filter.ProductFilter;
 
 import java.io.IOException;
+import java.net.URI;
 import java.util.List;
 import java.util.UUID;
 
@@ -22,43 +24,47 @@ public class ProductController {
     private final ProductService productService;
 
     @GetMapping
-    public PagedModel<ProductDto> getAll(@ParameterObject @ModelAttribute ProductFilter filter, @ParameterObject Pageable pageable) {
+    public ResponseEntity<PagedModel<ProductDto>> getAll(@ParameterObject @ModelAttribute ProductFilter filter, @ParameterObject Pageable pageable) {
         Page<ProductDto> productDtos = productService.getAll(filter, pageable);
-        return new PagedModel<>(productDtos);
+        return ResponseEntity.ok(new PagedModel<>(productDtos));
     }
 
     @GetMapping("/{id}")
-    public ProductDto getOne(@PathVariable UUID id) {
-        return productService.getOne(id);
+    public ResponseEntity<ProductDto> getOne(@PathVariable UUID id) {
+        return ResponseEntity.ok(productService.getOne(id));
     }
 
     @GetMapping("/by-ids")
-    public List<ProductDto> getMany(@RequestParam List<UUID> ids) {
-        return productService.getMany(ids);
+    public ResponseEntity<List<ProductDto>> getMany(@RequestParam List<UUID> ids) {
+        return ResponseEntity.ok(productService.getMany(ids));
     }
 
     @PostMapping
-    public ProductDto create(@RequestBody ProductDto dto) {
-        return productService.create(dto);
+    public ResponseEntity<ProductDto> create(@RequestBody ProductDto dto) {
+        ProductDto Product = productService.create(dto);
+        URI location = URI.create("/product-service/products/" + Product.getId());
+        return ResponseEntity.created(location).body(Product);
     }
 
     @PatchMapping("/{id}")
-    public ProductDto patch(@PathVariable UUID id, @RequestBody JsonNode patchNode) throws IOException {
-        return productService.patch(id, patchNode);
+    public ResponseEntity<ProductDto> patch(@PathVariable UUID id, @RequestBody JsonNode patchNode) throws IOException {
+        return ResponseEntity.ok(productService.patch(id, patchNode));
     }
 
     @PatchMapping
-    public List<UUID> patchMany(@RequestParam List<UUID> ids, @RequestBody JsonNode patchNode) throws IOException {
-        return productService.patchMany(ids, patchNode);
+    public ResponseEntity<List<UUID>> patchMany(@RequestParam List<UUID> ids, @RequestBody JsonNode patchNode) throws IOException {
+        return ResponseEntity.ok(productService.patchMany(ids, patchNode));
     }
 
     @DeleteMapping("/{id}")
-    public ProductDto delete(@PathVariable UUID id) {
-        return productService.delete(id);
+    public ResponseEntity<Void> delete(@PathVariable UUID id) {
+        productService.delete(id);
+        return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping
-    public void deleteMany(@RequestParam List<UUID> ids) {
+    public ResponseEntity<Void> deleteMany(@RequestParam List<UUID> ids) {
         productService.deleteMany(ids);
+        return ResponseEntity.noContent().build();
     }
 }

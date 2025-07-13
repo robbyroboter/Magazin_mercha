@@ -24,13 +24,13 @@ public class UserControllerApi {
         return ResponseEntity.ok(userService.getUserProfile(userId));
     }
 
-    @PatchMapping("/profile")
+    @PatchMapping("/")
     public ResponseEntity<UserToJWTDTO> updateProfile(
             @RequestBody @Valid UserUpdateDPO dto) {
         return ResponseEntity.ok(userService.updateUserProfile(dto));
     }
 
-    @PatchMapping("/security")
+    @PatchMapping("/update-role/{userId}")
     public ResponseEntity<UserToJWTDTO> updateSecurity(
             @RequestBody @Valid UserSecurityUpdateDTO dto) {
         return ResponseEntity.ok(userService.updateUserSecurity(dto));

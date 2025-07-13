@@ -85,6 +85,7 @@ public class ProductService {
                 .toList();
     }
 
+    @Transactional
     public ProductDto delete(UUID id) {
         Product product = productRepository.findById(id).orElse(null);
         if (product != null) {
@@ -93,6 +94,7 @@ public class ProductService {
         return productMapper.toProductDto(product);
     }
 
+    @Transactional
     public void deleteMany(List<UUID> ids) {
         productRepository.deleteAllById(ids);
     }
