@@ -7,40 +7,14 @@ services:
       args:
         DOCKER_BUILDKIT: 1
     restart: always
-    environment:
-      EUREKA: eureka-server
     ports:
-      - "8761:8761"
+      - "${EUREKA_PORT}:${EUREKA_PORT}"
     healthcheck:
       test: wget --no-verbose --tries=1 --spider http://localhost:8761/actuator/health || exit 1
       interval: 30s
       timeout: 5s
       start_period: 30s
       retries: 5
-    labels:
-      amplicode.image: springboot
-
-  api-gateway:
-    image: api-gateway:latest
-    build:
-      context: .
-      dockerfile: api-gateway/Dockerfile
-      args:
-        DOCKER_BUILDKIT: 1
-    restart: always
-    environment:
-      EUREKA: eureka-server
-    ports:
-      - "8080:8080"
-    healthcheck:
-      test: wget --no-verbose --tries=1 --spider http://localhost:8080/ || exit 1
-      interval: 30s
-      timeout: 5s
-      start_period: 30s
-      retries: 5
-    depends_on:
-      - eureka-server
-      - postgres
     labels:
       amplicode.image: springboot
 
@@ -52,10 +26,8 @@ services:
       args:
         DOCKER_BUILDKIT: 1
     restart: always
-    environment:
-      EUREKA: eureka-server
     ports:
-      - "8085:8085"
+      - "${AUTH_SERVICE_PORT}:${AUTH_SERVICE_PORT}"
     healthcheck:
       test: wget --no-verbose --tries=1 --spider http://localhost:8085/ || exit 1
       interval: 30s
@@ -65,6 +37,27 @@ services:
     depends_on:
       - eureka-server
       - api-gateway
+      - postgres
+    labels:
+      amplicode.image: springboot
+  api-gateway:
+    image: api-gateway:latest
+    build:
+      context: .
+      dockerfile: api-gateway/Dockerfile
+      args:
+        DOCKER_BUILDKIT: 1
+    restart: always
+    ports:
+      - "${API_GATEWAY_PORT}:${API_GATEWAY_PORT}"
+    healthcheck:
+      test: wget --no-verbose --tries=1 --spider http://localhost:8080/ || exit 1
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 5
+    depends_on:
+      - eureka-server
       - postgres
     labels:
       amplicode.image: springboot
@@ -78,15 +71,13 @@ services:
         DOCKER_BUILDKIT: 1
     restart: always
     environment:
-      KAFKA: kafka
-      EUREKA: eureka-server
-      DB_HOST: postgres
-      DB_PORT: 5432
-      DB_NAME: payment_service_db
-      DB_USER: postgres
-      DB_PASSWORD: postgres_secret
+      DB_HOST: ${PAYMENT_DB_HOST}
+      DB_PORT: ${PAYMENT_DB_PORT}
+      DB_NAME: ${PAYMENT_DB_NAME}
+      DB_USER: ${PAYMENT_DB_USER}
+      DB_PASSWORD: ${PAYMENT_DB_PASSWORD}
     ports:
-      - "8083:8083"
+      - "${PAYMENT_SERVICE_PORT}:${PAYMENT_SERVICE_PORT}"
     healthcheck:
       test: wget --no-verbose --tries=1 --spider http://localhost:8083/ || exit 1
       interval: 30s
@@ -109,15 +100,13 @@ services:
         DOCKER_BUILDKIT: 1
     restart: always
     environment:
-      CLOUD: minio
-      EUREKA: eureka-server
-      DB_HOST: postgres
-      DB_PORT: 5432
-      DB_NAME: product_service_db
-      DB_USER: postgres
-      DB_PASSWORD: postgres_secret
+      DB_HOST: ${PRODUCT_DB_HOST}
+      DB_PORT: ${PRODUCT_DB_PORT}
+      DB_NAME: ${PRODUCT_DB_NAME}
+      DB_USER: ${PRODUCT_DB_USER}
+      DB_PASSWORD: ${PRODUCT_DB_PASSWORD}
     ports:
-      - "8082:8082"
+      - "${PRODUCT_SERVICE_PORT}:${PRODUCT_SERVICE_PORT}"
     healthcheck:
       test: wget --no-verbose --tries=1 --spider http://localhost:8082/ || exit 1
       interval: 30s
@@ -140,15 +129,13 @@ services:
         DOCKER_BUILDKIT: 1
     restart: always
     environment:
-      CLOUD: minio
-      EUREKA: eureka-server
-      DB_HOST: postgres
-      DB_PORT: 5432
-      DB_NAME: user_service_db
-      DB_USER: postgres
-      DB_PASSWORD: postgres_secret
+      DB_HOST: ${USER_DB_HOST}
+      DB_PORT: ${USER_DB_PORT}
+      DB_NAME: ${USER_DB_NAME}
+      DB_USER: ${USER_DB_USER}
+      DB_PASSWORD: ${USER_DB_PASSWORD}
     ports:
-      - "8081:8081"
+      - "${USER_SERVICE_PORT}:${USER_SERVICE_PORT}"
     healthcheck:
       test: wget --no-verbose --tries=1 --spider http://localhost:8081/ || exit 1
       interval: 30s
@@ -169,10 +156,11 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+      - ./init-multiple-dbs.sql:/docker-entrypoint-initdb.d/init-multiple-dbs.sql
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres_secret
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
     healthcheck:
       test: pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB
       interval: 10s
@@ -189,16 +177,16 @@ services:
     volumes:
       - kafka_data:/bitnami/kafka
     environment:
-      KAFKA_CFG_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092
-      KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT,CONTROLLER:PLAINTEXT
-      KAFKA_CFG_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
-      KAFKA_CFG_INTER_BROKER_LISTENER_NAME: PLAINTEXT
-      KAFKA_CFG_NODE_ID: 1
-      KAFKA_KRAFT_CLUSTER_ID: NH4I7CHET2CN-TmAq27pLQ
-      KAFKA_CFG_PROCESS_ROLES: controller,broker
-      KAFKA_CFG_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
-      KAFKA_CFG_CONTROLLER_LISTENER_NAMES: CONTROLLER
-      KAFKA_CFG_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://0.0.0.0:9092,CONTROLLER://kafka:9093
+      KAFKA_CFG_ADVERTISED_LISTENERS: ${KAFKA_ADVERTISED_LISTENERS}
+      KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP: ${KAFKA_LISTENER_SECURITY_PROTOCOL_MAP}
+      KAFKA_CFG_OFFSETS_TOPIC_REPLICATION_FACTOR: ${KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR}
+      KAFKA_CFG_INTER_BROKER_LISTENER_NAME: ${KAFKA_INTER_BROKER_LISTENER_NAME}
+      KAFKA_CFG_NODE_ID: ${KAFKA_NODE_ID}
+      KAFKA_KRAFT_CLUSTER_ID: ${KAFKA_KRAFT_CLUSTER_ID}
+      KAFKA_CFG_PROCESS_ROLES: ${KAFKA_PROCESS_ROLES}
+      KAFKA_CFG_CONTROLLER_QUORUM_VOTERS: ${KAFKA_CONTROLLER_QUORUM_VOTERS}
+      KAFKA_CFG_CONTROLLER_LISTENER_NAMES: ${KAFKA_CONTROLLER_LISTENER_NAMES}
+      KAFKA_CFG_LISTENERS: ${KAFKA_LISTENERS}
     healthcheck:
       test: kafka-topics.sh --bootstrap-server localhost:9092 --list
       interval: 10s
@@ -215,8 +203,8 @@ services:
       - "9000:9000"
       - "9001:9001"
     environment:
-      MINIO_ROOT_USER: minioadmin
-      MINIO_ROOT_PASSWORD: minioadmin
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
     command: server /data --console-address ":9001"
     volumes:
       - minio_data:/data
@@ -225,4 +213,3 @@ volumes:
   kafka_data:
   postgres_data:
   minio_data:
-
