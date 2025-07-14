@@ -18,6 +18,9 @@ public class Product {
     @Column(name = "id", nullable = false)
     private UUID id;
 
+    @Column(name = "category", nullable = false)
+    private String category;
+
     @Column(name = "code")
     private Long code;
 

@@ -6,10 +6,11 @@ import xyz.demorgan.productservice.store.entity.Product;
 
 import java.util.UUID;
 
-public record ProductFilter(UUID id, Long code, String nameStarts, Double priceGte, Double priceLte, String photo,
+public record ProductFilter(UUID id, String categoryStarts, Long code, String nameStarts, Double priceGte, Double priceLte, String photo,
                             String description) {
     public Specification<Product> toSpecification() {
         return Specification.where(idSpec())
+                .and(categoryStartsSpec())
                 .and(codeSpec())
                 .and(nameStartsSpec())
                 .and(priceGteSpec())
@@ -21,6 +22,12 @@ public record ProductFilter(UUID id, Long code, String nameStarts, Double priceG
     private Specification<Product> idSpec() {
         return ((root, query, cb) -> id != null
                 ? cb.equal(root.get("id"), id)
+                : null);
+    }
+
+    private Specification<Product> categoryStartsSpec() {
+        return ((root, query, cb) -> StringUtils.hasText(categoryStarts)
+                ? cb.like(cb.lower(root.get("category")), categoryStarts.toLowerCase() + "%")
                 : null);
     }
 
