@@ -1,4 +1,4 @@
-FROM maven:3.9.9 AS builder
+FROM maven:3.9.10 AS builder
 WORKDIR /application/api-gateway
 COPY pom.xml /application/pom.xml
 COPY api-gateway/pom.xml ./pom.xml

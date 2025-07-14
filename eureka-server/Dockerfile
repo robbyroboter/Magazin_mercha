@@ -1,7 +1,11 @@
 FROM maven:3.9.10 AS builder
-WORKDIR /application
-COPY . .
-RUN --mount=type=cache,target=/root/.m2 mvn clean install -Peureka-server -Dmaven.test.skip
+
+# За сокращение копирования до "COPY.." приду ночью и буду громко ругаться
+WORKDIR /application/eureka-server
+COPY pom.xml /application/pom.xml
+COPY eureka-server/pom.xml ./pom.xml
+COPY eureka-server/src ./src
+RUN --mount=type=cache,target=/root/.m2 mvn clean package -Dmaven.test.skip
 
 FROM bellsoft/liberica-openjre-alpine:22-cds AS layers
 WORKDIR /application
