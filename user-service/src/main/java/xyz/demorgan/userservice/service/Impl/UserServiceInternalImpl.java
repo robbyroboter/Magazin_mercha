@@ -1,6 +1,8 @@
 package xyz.demorgan.userservice.service.Impl;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -58,7 +60,7 @@ public class UserServiceInternalImpl implements UserServiceInternal {
 
     @Transactional
     public UserToJWTDTO updateUserProfile(UserUpdateDPO dto) {
-        User user = getUserById(dto.id());
+        User user = getCurrentUser();
 
         User.UserBuilder builder = user.toBuilder();
         dto.username().ifPresent(builder::username);
@@ -76,19 +78,41 @@ public class UserServiceInternalImpl implements UserServiceInternal {
     }
 
     @Transactional
-    public UserToJWTDTO updateUserSecurity(UserSecurityUpdateDTO dto) {
-        if (dto.newPassword().isEmpty() && dto.newRoleNames().isEmpty()) {
-            throw new IllegalArgumentException("Не указаны данные для обновления");
+    public UserToJWTDTO updatePassword(UserPasswordUpdateDTO dto) {
+        User user = getCurrentUser();
+
+        if (dto.oldPassword().isEmpty() || !passwordEncoder.matches(dto.oldPassword().get(), user.getPassword())) {
+            throw new IllegalArgumentException("Пароль неверный");
         }
 
-        User user = getUserById(dto.userId());
+        User updatedUser = user.toBuilder()
+                .password(passwordEncoder.encode(dto.newPassword()
+                        .orElseThrow(() -> new IllegalArgumentException("Не получен пароль"))))
+                .build();
 
-        User.UserBuilder builder = user.toBuilder();
-        dto.newPassword().ifPresent(builder::password);
-        dto.newRoleNames().ifPresent(roles ->
-                builder.roles(resolveRoles(roles)));
+        updatedUser = userRepository.save(updatedUser);
 
-        User updatedUser = userRepository.save(builder.build());
+        return userMapper.toJWTDTO(updatedUser);
+    }
+
+    @Transactional
+    public UserToJWTDTO updateUserSecurity(UserSecurityUpdateDTO dto) {
+        User user = getUserById(dto.userId()
+                .orElseThrow(() -> new IllegalArgumentException("Не получен ID пользователя")));
+
+        if (dto.roleNames().isPresent()) {
+            if (!currentUserIsAdmin()) {
+                throw new AccessDeniedException("Вы не админ");
+            }
+        }
+
+        User updatedUser = user.toBuilder()
+                .roles(dto.roleNames()
+                        .map(this::resolveRoles)
+                        .orElse(user.getRoles()))
+                .build();
+
+        updatedUser = userRepository.save(updatedUser);
         return userMapper.toJWTDTO(updatedUser);
     }
 
@@ -112,5 +136,16 @@ public class UserServiceInternalImpl implements UserServiceInternal {
                 .map(name -> roleRepository.findByName(name)
                         .orElseThrow(() -> new NoSuchElementException("Роли '" + roleNames + "' не найдены")))
                 .collect(Collectors.toSet());
+    }
+
+    private boolean currentUserIsAdmin() {
+        return SecurityContextHolder.getContext().getAuthentication().getAuthorities().stream()
+                .anyMatch(auth -> auth.getAuthority().equals("ROLE_ADMIN"));
+    }
+
+    private User getCurrentUser() {
+        String username = SecurityContextHolder.getContext().getAuthentication().getName();
+        return userRepository.findByUsername(username)
+                .orElseThrow(() -> new NoSuchElementException("Пользователь не найден"));
     }
 }
