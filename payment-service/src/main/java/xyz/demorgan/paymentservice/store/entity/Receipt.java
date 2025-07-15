@@ -28,6 +28,12 @@ public class Receipt implements Serializable {
     @Column(name = "email", nullable = false)
     String email;
 
+    @Column(name = "phone")
+    String phone;
+
+    @Column(name = "deliveryAddress", nullable = false)
+    String deliveryAddress;
+
     @Column(name = "order_id", nullable = false)
     UUID orderId;
 }

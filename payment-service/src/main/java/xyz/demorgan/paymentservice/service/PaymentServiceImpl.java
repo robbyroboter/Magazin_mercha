@@ -31,6 +31,8 @@ public class PaymentServiceImpl implements PaymentService {
 
         PaymentEvent paymentEvent = new PaymentEvent();
         paymentEvent.setEmail(resultReceipt.getEmail());
+        paymentEvent.setPhone(resultReceipt.getPhone());
+        paymentEvent.setDeliveryAddress(resultReceipt.getDeliveryAddress());
         paymentEvent.setReceiptId(resultReceipt.getId().toString());
         paymentEvent.setOrderId(resultReceipt.getOrderId().toString());
 
