@@ -8,7 +8,8 @@ pool:
   vmImage: ubuntu-latest
 
 variables:
-  project_dir: "/home/azureuser/online-shop-practice-backend"   # путь к проекту на сервере
+  project_dir: "/home/azureuser/online-shop-practice-backend"
+  new_release_dir: "/home/azureuser/new_release"
   compose_file: "docker-compose.yml"
 
 stages:
@@ -34,65 +35,69 @@ stages:
               sshEndpoint: 'practice-2025'
               runOptions: inline
               inline: |
+                redeploy() {
+                    redeploy_docker
+                    
+                    if verification; then
+                    log "✅ Контейнеры успешно подняты"
+                    exit 0
+                fi
+                }
+
+                redeploy_docker() {
+                    log " Остановка и очистка старых контейнеров"
+                    docker compose down --rmi all -v || {
+                      log "⚠️ Не удалось остановить контейнеры"
+                      true
+                    }
+
+                    log " Сборка контейнеров"
+                    docker compose build --no-cache
+
+                    log " Запуск контейнеров"
+                    docker compose up -d
+                }
+
+                verification() {
+                    local timeout=120
+                    local sleep_interval=5
+                    local elapsed=0
+
+                    while [ "$elapsed" -lt "$timeout" ]; do
+                        unhealthy=$(docker ps --filter 'health=unhealthy' --format '{{.Names}}')
+                        restarting=$(docker ps --filter 'status=restarting' --format '{{.Names}}')
+                        if [ -z "$unhealthy" ] && [ -z "$restarting" ]; then
+                            return 0
+                        fi
+                        sleep "$sleep_interval"
+                        elapsed=$((elapsed + sleep_interval))
+                    done
+
+                    log " Контейнеры не поднялись за $timeout секунд"
+                    log "   unhealthy: $(docker ps --filter 'health=unhealthy' --format '{{.Names}}')"
+                    log "   restarting: $(docker ps --filter 'status=restarting' --format '{{.Names}}')"
+                    
+                    return 1
+                }
+
+
+                log() {
+                    echo "[$(date +'%Y-%m-%d %H:%M:%S')] $*"
+                }
+
                 set -e
 
-                cd $(project_dir)
-
-                echo "=== Backup current compose file ==="
-                cp $(compose_file) $(compose_file).bak || true
-
-                echo "=== Stopping existing containers ==="
-                docker compose -f $(compose_file) down
-
-                echo "=== Moving new release files ==="
-                cp -r new_release/* .
-                rm -rf new_release
-
-                echo "=== Building and starting containers ==="
-                docker compose -f $(compose_file) build
-                docker compose -f $(compose_file) up -d
-
-                echo "=== Waiting for containers to initialize ==="
-                sleep 20
-
-                echo "=== Checking containers ==="
-                unhealthy=$(docker ps --filter "health=unhealthy" --format "{{.Names}}")
-                exited=$(docker ps --filter "status=exited" --format "{{.Names}}")
-
-                if [ -n "$unhealthy" ] || [ -n "$exited" ]; then
-                  echo "Detected unhealthy or exited containers:"
-                  echo "Unhealthy: $unhealthy"
-                  echo "Exited: $exited"
-                  echo "Rolling back..."
-                  docker compose -f $(compose_file) down
-                  cp $(compose_file).bak $(compose_file)
-                  docker compose -f $(compose_file) up -d
-                  exit 1
+                if ! [ -d "$new_release_dir" ]; then
+                    log "❌ Файлы не были скопированы на сервер"
+                    exit 1
                 fi
 
-                echo "=== Checking health endpoints ==="
-                health_urls=(
-                  "http://localhost:8761/actuator/health"
-                  "http://localhost:8080/actuator/health"
-                  "http://localhost:8081/actuator/health"
-                  "http://localhost:8082/actuator/health"
-                  "http://localhost:8083/actuator/health"
-                  "http://localhost:8085/actuator/health"
-                )
+                redeploy
 
-                for url in "${health_urls[@]}"; do
-                  echo "Checking $url"
-                  if ! curl --silent --fail --max-time 5 "$url"; then
-                    echo "Health check failed for $url, rolling back..."
-                    docker compose -f $(compose_file) down
-                    cp $(compose_file).bak $(compose_file)
-                    docker compose -f $(compose_file) up -d
-                    exit 1
-                  fi
-                done
+                log "⚠️ При деплое произошла ошибка, выполняется откат..."
 
-                echo "=== Cleaning up backup ==="
-                rm -f $(compose_file).bak
+                git checkout HEAD~1
+                redeploy
 
-                echo "Deployment completed successfully."
+                log "❌ Произошла ошибка при откате" "
 
