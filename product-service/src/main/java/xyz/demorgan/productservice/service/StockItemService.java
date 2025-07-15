@@ -50,6 +50,10 @@ public class StockItemService {
                 .toList();
     }
 
+    public int getTotalCountByProductId(UUID productId) {
+        return stockItemRepository.sumCountByProductId(productId);
+    }
+
     public StockItemDto create(StockItemDto dto) {
         StockItem stockItem = stockItemMapper.toEntity(dto);
         StockItem resultStockItem = stockItemRepository.save(stockItem);
