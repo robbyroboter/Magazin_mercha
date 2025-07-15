@@ -9,7 +9,6 @@ pool:
 
 variables:
   project_dir: "/home/azureuser/online-shop-practice-backend"
-  new_release_dir: "/home/azureuser/new_release"
   compose_file: "docker-compose.yml"
 
 stages:
@@ -27,7 +26,7 @@ stages:
               sshEndpoint: 'practice-2025'
               sourceFolder: '$(Build.SourcesDirectory)'
               contents: '**'
-              targetFolder: '$(project_dir)/new_release'
+              targetFolder: '$(project_dir)'
 
           - task: SSH@0
             displayName: Deploy and Check Health
@@ -87,8 +86,10 @@ stages:
 
                 set -e
 
-                if ! [ -d "$new_release_dir" ]; then
-                    log "❌ Файлы не были скопированы на сервер"
+                if [ -d "$project_dir" ]; then
+                    cd "$project_dir"
+                else
+                    log "❌ Директория проекта не найдена"
                     exit 1
                 fi
 
