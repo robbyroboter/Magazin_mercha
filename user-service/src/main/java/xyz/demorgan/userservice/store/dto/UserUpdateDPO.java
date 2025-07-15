@@ -1,15 +1,11 @@
 package xyz.demorgan.userservice.store.dto;
 
 import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 import java.util.Optional;
-import java.util.UUID;
 
 public record UserUpdateDPO(
-
-        @NotNull UUID id,
 
         @Size(min = 3, max = 50, message = "Длина имени пользователя должна быть от 3 до 50 символов")
         Optional<String> username,

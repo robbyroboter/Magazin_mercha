@@ -11,6 +11,7 @@ import java.util.UUID;
 @Value
 public class ProductDto {
     UUID id;
+    String category;
     Long code;
     String name;
     Double price;

@@ -1,4 +1,6 @@
-FROM maven:3.9.9 AS builder
+FROM maven:3.9.10 AS builder
+
+# За сокращение копирования до "COPY.." приду ночью и буду громко ругаться
 WORKDIR /application/auth-service
 COPY pom.xml /application/pom.xml
 COPY auth-service/pom.xml ./pom.xml

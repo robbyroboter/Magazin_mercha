@@ -1,4 +1,4 @@
-FROM maven:3.9.9 AS builder
+FROM maven:3.9.10 AS builder
 WORKDIR /application/product-service
 COPY pom.xml /application/pom.xml
 COPY product-service/pom.xml ./pom.xml
