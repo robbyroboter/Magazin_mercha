@@ -45,6 +45,7 @@ public class WebSecurityConfiguration {
                                 "/orders/**",
                                 "/warehouses/**"
                         ).permitAll()
+                        .requestMatchers("/actuator/health").permitAll()
                         .requestMatchers("/public/**").permitAll()
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .anyRequest().authenticated()

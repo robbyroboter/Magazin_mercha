@@ -21,10 +21,18 @@ spring:
       enabled: true
       max-file-size: 20MB
       max-request-size: 20MB
-
   docker:
     compose:
       enabled: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
 
 eureka:
   client:
