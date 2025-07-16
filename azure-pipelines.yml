@@ -5,11 +5,11 @@ trigger:
 
 pool:
   name: Default
-  vmImage: ubuntu-latest
 
 variables:
   project_dir: "/home/azureuser/online-shop-practice-backend"
   compose_file: "docker-compose.yml"
+  git_branch: "development"
 
 stages:
   - stage: Deploy
@@ -20,85 +20,74 @@ stages:
         steps:
           - checkout: self
 
-          - task: CopyFilesOverSSH@0
-            displayName: Copy files to server
-            inputs:
-              sshEndpoint: 'practice-2025'
-              sourceFolder: '$(Build.SourcesDirectory)'
-              contents: '**'
-              targetFolder: '$(project_dir)'
+          - script: |
+              set -euo pipefail
 
-          - task: SSH@0
-            displayName: Deploy and Check Health
-            inputs:
-              sshEndpoint: 'practice-2025'
-              runOptions: inline
-              inline: |
-                redeploy() {
-                    redeploy_docker
-                    
-                    if verification; then
-                    log "✅ Контейнеры успешно подняты"
-                    exit 0
+              redeploy() {
+                redeploy_docker
+                
+                if verification; then
+                  log "✅ Контейнеры успешно подняты"
+                  exit 0
                 fi
-                }
+              }
 
-                redeploy_docker() {
-                    log " Остановка и очистка старых контейнеров"
-                    docker compose down --rmi all -v || {
-                      log "⚠️ Не удалось остановить контейнеры"
-                      true
-                    }
+              redeploy_docker() {
+                  log " Остановка и очистка старых контейнеров"
+                  docker compose down || {
+                    log "⚠️ Не удалось остановить контейнеры"
+                    true
+                  }
 
-                    log " Сборка контейнеров"
-                    docker compose build --no-cache
+                  log " Сборка контейнеров"
+                  docker compose build
 
-                    log " Запуск контейнеров"
-                    docker compose up -d
-                }
+                  log " Запуск контейнеров"
+                  docker compose up -d
+              }
 
-                verification() {
-                    local timeout=120
-                    local sleep_interval=5
-                    local elapsed=0
+              verification() {
+                  local timeout=120
+                  local sleep_interval=5
+                  local elapsed=0
 
-                    while [ "$elapsed" -lt "$timeout" ]; do
-                        unhealthy=$(docker ps --filter 'health=unhealthy' --format '{{.Names}}')
-                        restarting=$(docker ps --filter 'status=restarting' --format '{{.Names}}')
-                        if [ -z "$unhealthy" ] && [ -z "$restarting" ]; then
-                            return 0
-                        fi
-                        sleep "$sleep_interval"
-                        elapsed=$((elapsed + sleep_interval))
-                    done
+                  while [ "$elapsed" -lt "$timeout" ]; do
+                      unhealthy=$(docker ps --format "{{.Names}}: {{.Status}}" | grep -v "healthy")
+                      if [ -z "$unhealthy" ]; then
+                          return 0
+                      fi
+                      sleep "$sleep_interval"
+                      elapsed=$((elapsed + sleep_interval))
+                  done
 
-                    log " Контейнеры не поднялись за $timeout секунд"
-                    log "   unhealthy: $(docker ps --filter 'health=unhealthy' --format '{{.Names}}')"
-                    log "   restarting: $(docker ps --filter 'status=restarting' --format '{{.Names}}')"
-                    
-                    return 1
-                }
+                  log "Контейнеры не поднялись за $timeout секунд"
+                  log "unhealthy=$(docker ps --format "{{.Names}}: {{.Status}}" | grep -v "healthy")"
+                  
+                  return 1
+              }
 
 
-                log() {
-                    echo "[$(date +'%Y-%m-%d %H:%M:%S')] $*"
-                }
+              log() {
+                  echo "[$(date +'%Y-%m-%d %H:%M:%S')] $*"
+              }
 
-                set -e
+              if [ -d "$project_dir" ]; then
+                  echo "Обновление репозитория..."
+                  cd $project_dir
+                  PREVIOUS_COMMIT=$(git rev-parse HEAD)
+                  git pull --autostash
+              else
+                  echo "Клонирование репозитория..."
+                  git clone -b $git_branch --single-branch git@ssh.dev.azure.com:v3/$(Build.Repository.Project)/$(Build.Repository.Name) $project_dir
+                  cd $project_dir
+              fi
 
-                if [ -d "$project_dir" ]; then
-                    cd "$project_dir"
-                else
-                    log "❌ Директория проекта не найдена"
-                    exit 1
-                fi
+              echo "Выполнение деплоя..."
 
-                redeploy
+              redeploy
+              log "⚠️ При деплое произошла ошибка"
 
-                log "⚠️ При деплое произошла ошибка, выполняется откат..."
+              git reset --hard "$PREVIOUS_COMMIT"
+              redeploy
 
-                git checkout HEAD~1
-                redeploy
-
-                log "❌ Произошла ошибка при откате" "
-
+            displayName: 'Deploy and Check Health'
