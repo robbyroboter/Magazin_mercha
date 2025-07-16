@@ -4,6 +4,7 @@ import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.kafka.support.Acknowledgment;
@@ -28,8 +29,8 @@ public class EmailServiceImpl implements EmailService {
     @Override
     @KafkaListener(topics = "receipt-topic", groupId = "receipt-group-id")
     public void sendEmail(PaymentEvent event, Acknowledgment acknowledgment) {
-        log.info("Received payment event for order ID: {}, receipt ID: {}, email: {}",
-                event.getOrderId(), event.getReceiptId(), event.getEmail());
+        log.info("Received payment event for order ID: {}, receipt ID: {}, email: {}, phone: {}, deliveryAddress: {}",
+                event.getOrderId(), event.getReceiptId(), event.getEmail(), event.getPhone(), event.getDeliveryAddress());
 
         try {
             MimeMessage mimeMessage = javaMailSender.createMimeMessage();
@@ -39,6 +40,9 @@ public class EmailServiceImpl implements EmailService {
             context.setVariable("orderId", event.getOrderId());
             context.setVariable("receiptId", event.getReceiptId());
             context.setVariable("customerEmail", event.getEmail());
+            if (!StringUtils.isBlank(event.getPhone()))
+                context.setVariable("customerPhone", event.getPhone());
+            context.setVariable("deliveryAddress", event.getDeliveryAddress());
 
             String htmlContent = templateEngine.process("mail-template", context);
 

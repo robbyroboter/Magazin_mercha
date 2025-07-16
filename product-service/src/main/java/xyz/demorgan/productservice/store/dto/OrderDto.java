@@ -10,9 +10,6 @@ import java.util.UUID;
 @Value
 public class OrderDto {
     UUID id;
-    String phone;
-    String email;
-    String deliveryAddress;
     String code;
     ProductDto product;
     Double cost;
