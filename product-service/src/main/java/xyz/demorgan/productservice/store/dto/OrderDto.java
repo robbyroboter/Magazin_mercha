@@ -2,6 +2,7 @@ package xyz.demorgan.productservice.store.dto;
 
 import lombok.Value;
 
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -11,6 +12,6 @@ import java.util.UUID;
 public class OrderDto {
     UUID id;
     String code;
-    ProductDto product;
+    List<ProductDto> products;
     Double cost;
 }
