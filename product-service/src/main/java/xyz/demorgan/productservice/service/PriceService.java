@@ -8,6 +8,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import xyz.demorgan.productservice.store.dto.PriceDto;
 import xyz.demorgan.productservice.store.entity.Price;
@@ -83,6 +84,7 @@ public class PriceService{
                 .toList();
     }
 
+    @Transactional
     public PriceDto delete(UUID id) {
         Price price = priceRepository.findById(id).orElse(null);
         if (price != null) {
@@ -91,6 +93,7 @@ public class PriceService{
         return priceMapper.toPriceDto(price);
     }
 
+    @Transactional
     public void deleteMany(List<UUID> ids) {
         priceRepository.deleteAllById(ids);
     }
