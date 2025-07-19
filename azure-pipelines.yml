@@ -4,12 +4,12 @@ trigger:
       - azure-pipelines
 
 pool:
-  name: Default
+  name: Practice-gr1-2019
 
 variables:
   project_dir: "/home/azureuser/online-shop-practice-backend"
   compose_file: "docker-compose.yml"
-  git_branch: "development"
+  git_branch: "azure-pipelines"
 
 stages:
   - stage: Deploy
