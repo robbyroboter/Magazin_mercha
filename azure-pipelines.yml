@@ -10,6 +10,8 @@ variables:
   project_dir: "/home/azureuser/online-shop-practice-backend"
   compose_file: "docker-compose.yml"
   git_branch: "azure-pipelines"
+  repo_project: "$(Build.Repository.Project)"
+  repo_name: "$(Build.Repository.Name)"
 
 stages:
   - stage: Deploy
@@ -73,13 +75,13 @@ stages:
 
               if [ -d "$project_dir" ]; then
                   echo "Обновление репозитория..."
-                  cd $project_dir
+                  cd "$project_dir"
                   PREVIOUS_COMMIT=$(git rev-parse HEAD)
                   git pull --autostash
               else
                   echo "Клонирование репозитория..."
-                  git clone -b $git_branch --single-branch git@ssh.dev.azure.com:v3/$(Build.Repository.Project)/$(Build.Repository.Name) $project_dir
-                  cd $project_dir
+                  git clone -b $git_branch --single-branch git@ssh.dev.azure.com:v3/"$repo_project"/"$repo_name" "$project_dir"
+                  cd "$project_dir"
               fi
 
               echo "Выполнение деплоя..."
