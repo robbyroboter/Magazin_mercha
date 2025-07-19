@@ -10,8 +10,6 @@ variables:
   project_dir: "/home/azureuser/online-shop-practice-backend"
   compose_file: "docker-compose.yml"
   git_branch: "azure-pipelines"
-  repo_project: "$(Build.Repository.Project)"
-  repo_name: "$(Build.Repository.Name)"
 
 stages:
   - stage: Deploy
@@ -93,3 +91,9 @@ stages:
               redeploy
 
             displayName: 'Deploy and Check Health'
+            env:
+              PROJECT_DIR: $(project_dir)
+              COMPOSE_FILE: $(compose_file)
+              GIT_BRANCH: $(git_branch)
+              REPO_PROJECT: $(System.TeamProject)
+              REPO_NAME: $(Build.Repository.Name)
