@@ -42,11 +42,13 @@ public class WebSecurityConfiguration {
                                 "/products/**",
                                 "/stockItems/**",
                                 "/prices/**",
+                                "/orders/**",
                                 "/warehouses/**"
                         ).permitAll()
                         .requestMatchers(HttpMethod.POST,
                                 "/orders/**"
                         ).permitAll()
+                        .requestMatchers("/actuator/health").permitAll()
                         .requestMatchers("/public/**").permitAll()
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .anyRequest().authenticated()

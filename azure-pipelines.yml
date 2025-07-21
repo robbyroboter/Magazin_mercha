@@ -1,0 +1,116 @@
+trigger:
+  branches:
+    include:
+      - development
+
+pool:
+  name: Practice-gr1-2019
+
+variables:
+  project_dir: '/home/azdevops/online-shop-practice-backend'
+  git_branch: 'development'
+  commit: '/home/azdevops/last_commit.txt'
+
+stages:
+  - stage: Deploy
+    displayName: Deploy to Dev Server
+    jobs:
+      - job: Deploy
+        displayName: Deploy job
+        steps:
+          - checkout: self
+          - script: |
+              mkdir -p "$(dirname "$PROJECT_DIR")"
+              ln -sfn "$AGENT_DIR" "$PROJECT_DIR"
+              
+              cd "$PROJECT_DIR"
+              ls -la
+            env:
+              PROJECT_DIR: $(project_dir)
+              AGENT_DIR: $(Build.SourcesDirectory)
+
+          - script: |
+              set -euo pipefail
+
+              redeploy() {
+                redeploy_docker
+                
+                if verification; then
+                  log "✅ Контейнеры успешно подняты"
+                  exit 0
+                fi
+              }
+
+              redeploy_docker() {
+                  log " Остановка и очистка старых контейнеров"
+                  docker compose down || {
+                    log "⚠️ Не удалось остановить контейнеры"
+                    true
+                  }
+
+                  log " Сборка контейнеров"
+                  docker compose build
+
+                  log " Запуск контейнеров"
+                  docker compose up -d
+              }
+
+              verification() {
+                  local timeout=300
+                  local sleep_interval=5
+                  local elapsed=0
+
+                  while [ "$elapsed" -lt "$timeout" ]; do
+                      unhealthy=$(docker ps --format "{{.Names}}: {{.Status}}" | grep -vE "healthy|minio")
+                      if [ -z "$unhealthy" ]; then                      
+                          echo $(git rev-parse HEAD) > "$COMMIT"
+                          echo "✅ Запомнили коммит: $(cat "$COMMIT")"
+
+                          log "Информация о контейнерах"
+                          echo "Docker version: $(docker --version)"
+                          echo "Docker ps test: $(docker ps --format "{{.Names}}: {{.Status}}" | head -n 1)"
+                          log "unhealthy=$(docker ps --format "{{.Names}}: {{.Status}}")"
+
+                          return 0
+                      fi
+                      sleep "$sleep_interval"
+                      elapsed=$((elapsed + sleep_interval))
+                  done
+
+                  log "Контейнеры не поднялись за $timeout секунд"
+                  log "unhealthy=$(docker ps --format "{{.Names}}: {{.Status}}" | grep -vE "healthy|minio")"
+
+                  log "Информация о всех контейнерах"
+                  echo "Docker version: $(docker --version)"
+                  echo "Docker ps test: $(docker ps --format "{{.Names}}: {{.Status}}" | head -n 1)"
+                  log "unhealthy=$(docker ps --format "{{.Names}}: {{.Status}}")"
+                  
+                  return 1
+              }
+
+              log() {
+                  echo "[$(date +'%Y-%m-%d %H:%M:%S')] $*"
+              }
+              
+              cd "$PROJECT_DIR"
+
+              echo "Выполнение деплоя..."
+
+              redeploy
+              log "⚠️ При деплое произошла ошибка"
+              
+              if [ -f "$COMMIT" ]; then
+                PREVIOUS_COMMIT=$(cat "$COMMIT")
+                echo "🔙 Восстанавливаем последний рабочий коммит: "$PREVIOUS_COMMIT""
+                git reset --hard "$PREVIOUS_COMMIT"
+                
+              else
+                echo "⚠️ Файл с последним рабочим коммитом не найден!"
+              fi
+            displayName: 'Deploy and Check Health'
+            env:
+              PROJECT_DIR: $(project_dir)
+              GIT_BRANCH: $(git_branch)
+              COMMIT: $(commit)
+              REPO_PROJECT: $(System.TeamProject)
+              REPO_NAME: $(Build.Repository.Name)

@@ -61,6 +61,13 @@
             <artifactId>reactor-test</artifactId>
             <scope>test</scope>
         </dependency>
+
+        <!-- проверка статуса контейнера -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+        <!-- проверка статуса контейнера -->
     </dependencies>
     <dependencyManagement>
         <dependencies>
