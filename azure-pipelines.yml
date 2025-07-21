@@ -72,6 +72,8 @@ stages:
                   done
 
                   log "Контейнеры не поднялись за $timeout секунд"
+                  echo "Docker version: $(docker --version)"
+                  echo "Docker ps test: $(docker ps --format "{{.Names}}: {{.Status}}" | head -n 1)"
                   log "unhealthy=$(docker ps --format "{{.Names}}: {{.Status}}" | grep -vE "healthy|minio|Started")"
                   
                   return 1
