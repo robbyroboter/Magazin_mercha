@@ -111,6 +111,12 @@
             <artifactId>spring-boot-starter-actuator</artifactId>
         </dependency>
         <!-- проверка статуса контейнера -->
+        <!-- https://mvnrepository.com/artifact/javax.persistence/javax.persistence-api -->
+        <dependency>
+            <groupId>javax.persistence</groupId>
+            <artifactId>javax.persistence-api</artifactId>
+            <version>2.2</version>
+        </dependency>
     </dependencies>
 
     <build>

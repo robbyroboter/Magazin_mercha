@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.List;
 import java.util.UUID;
 
 @Getter
@@ -16,21 +17,16 @@ public class Order {
     @Column(name = "id", nullable = false)
     private UUID id;
 
-    @Column(name = "phone")
-    private String phone;
-
-    @Column(name = "email", unique = true)
-    private String email;
-
-    @Column(name = "delivery_address")
-    private String deliveryAddress;
-
     @Column(name = "code")
     private String code;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "product_id", nullable = false)
-    private Product product;
+    @ManyToMany
+    @JoinTable(
+            name = "order_products",
+            joinColumns = @JoinColumn(name = "order_id"),
+            inverseJoinColumns = @JoinColumn(name = "product_id")
+    )
+    private List<Product> products;
 
     @Column(name = "cost")
     private Double cost;

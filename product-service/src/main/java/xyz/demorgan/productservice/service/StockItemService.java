@@ -8,6 +8,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import xyz.demorgan.productservice.store.repo.StockItemRepository;
 import xyz.demorgan.productservice.store.dto.StockItemDto;
@@ -87,6 +88,7 @@ public class StockItemService {
                 .toList();
     }
 
+    @Transactional
     public StockItemDto delete(UUID id) {
         StockItem stockItem = stockItemRepository.findById(id).orElse(null);
         if (stockItem != null) {
@@ -95,6 +97,7 @@ public class StockItemService {
         return stockItemMapper.toStockItemDto(stockItem);
     }
 
+    @Transactional
     public void deleteMany(List<UUID> ids) {
         stockItemRepository.deleteAllById(ids);
     }
