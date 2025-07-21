@@ -1,14 +1,14 @@
 trigger:
   branches:
     include:
-      - deviloper
+      - azure-pipelines
 
 pool:
   name: Practice-gr1-2019
 
 variables:
   project_dir: '/home/azdevops/online-shop-practice-backend'
-  git_branch: 'deviloper'
+  git_branch: 'azure-pipelines'
   commit: '/home/azdevops/last_commit.txt'
 
 stages:
