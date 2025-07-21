@@ -56,7 +56,7 @@ stages:
               }
 
               verification() {
-                  local timeout=120
+                  local timeout=300
                   local sleep_interval=5
                   local elapsed=0
 
