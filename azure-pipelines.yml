@@ -62,7 +62,9 @@ stages:
 
                   while [ "$elapsed" -lt "$timeout" ]; do
                       unhealthy=$(docker ps --format "{{.Names}}: {{.Status}}" | grep -v "healthy")
-                      if [ -z "$unhealthy" ]; then
+                      if [ -z "$unhealthy" ]; then                      
+                          echo $(git rev-parse HEAD) > "$COMMIT"
+                          echo "✅ Запомнили коммит: $(cat "$COMMIT")"
                           return 0
                       fi
                       sleep "$sleep_interval"
@@ -101,14 +103,4 @@ stages:
               COMMIT: $(commit)
               REPO_PROJECT: $(System.TeamProject)
               REPO_NAME: $(Build.Repository.Name)
-
-          - script: |
-              echo $(git rev-parse HEAD) > "$COMMIT"
-              echo "✅ Запомнили коммит: $(cat "$COMMIT")"
-            displayName: 'Save commit'
-            env:
-              PROJECT_DIR: $(project_dir)
-              GIT_BRANCH: $(git_branch)
               COMMIT: $(commit)
-              REPO_PROJECT: $(System.TeamProject)
-              REPO_NAME: $(Build.Repository.Name)
