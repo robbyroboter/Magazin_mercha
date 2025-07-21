@@ -9,6 +9,7 @@ pool:
 variables:
   project_dir: '/home/azdevops/online-shop-practice-backend'
   git_branch: 'azure-pipelines'
+  commit: '/home/azdevops/last_commit.txt'
 
 stages:
   - stage: Deploy
@@ -65,33 +66,40 @@ stages:
                   return 1
               }
 
-
               log() {
                   echo "[$(date +'%Y-%m-%d %H:%M:%S')] $*"
               }
-
-              if [ -d "$PROJECT_DIR" ]; then
-                  echo "Обновление репозитория..."
-                  cd "$PROJECT_DIR"
-                  PREVIOUS_COMMIT=$(git rev-parse HEAD)
-                  git pull --autostash
-              else
-                  echo "Клонирование репозитория..."
-                  git clone -b $GIT_BRANCH --single-branch git@ssh.dev.azure.com:v3/"$REPO_PROJECT"/"$REPO_NAME" "$PROJECT_DIR"
-                  cd "$PROJECT_DIR"
-              fi
+              
+              cd "$PROJECT_DIR"
 
               echo "Выполнение деплоя..."
 
               redeploy
               log "⚠️ При деплое произошла ошибка"
-
-              git reset --hard "$PREVIOUS_COMMIT"
-              redeploy
-
+              
+              if [ -f "$COMMIT" ]; then
+                PREVIOUS_COMMIT=$(cat "$COMMIT")
+                echo "🔙 Восстанавливаем последний рабочий коммит: "$PREVIOUS_COMMIT""
+                git reset --hard "$PREVIOUS_COMMIT"
+                
+              else
+                echo "⚠️ Файл с последним рабочим коммитом не найден!"
+              fi
             displayName: 'Deploy and Check Health'
             env:
               PROJECT_DIR: $(project_dir)
               GIT_BRANCH: $(git_branch)
+              COMMIT: $(commit)
+              REPO_PROJECT: $(System.TeamProject)
+              REPO_NAME: $(Build.Repository.Name)
+
+          - script: |
+              echo $(git rev-parse HEAD) > "$COMMIT"
+              echo "✅ Запомнили коммит: $(cat "$COMMIT")"
+            displayName: 'Save commit'
+            env:
+              PROJECT_DIR: $(project_dir)
+              GIT_BRANCH: $(git_branch)
+              COMMIT: $(commit)
               REPO_PROJECT: $(System.TeamProject)
               REPO_NAME: $(Build.Repository.Name)
