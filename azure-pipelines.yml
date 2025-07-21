@@ -19,6 +19,15 @@ stages:
         displayName: Deploy job
         steps:
           - checkout: self
+          - script: |
+              mkdir -p "$(dirname "$PROJECT_DIR")"
+              ln -sfn "$AGENT_DIR" "$PROJECT_DIR"
+              
+              cd "$PROJECT_DIR"
+              ls -la
+            env:
+              PROJECT_DIR: $(project_dir)
+              AGENT_DIR: $(Build.SourcesDirectory)
 
           - script: |
               set -euo pipefail
