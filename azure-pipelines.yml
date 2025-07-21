@@ -4,12 +4,12 @@ trigger:
       - azure-pipelines
 
 pool:
-  name: Default
-  vmImage: ubuntu-latest
+  name: Practice-gr1-2019
 
 variables:
-  project_dir: "/home/azureuser/online-shop-practice-backend"   # путь к проекту на сервере
-  compose_file: "docker-compose.yml"
+  project_dir: '/home/azdevops/online-shop-practice-backend'
+  git_branch: 'azure-pipelines'
+  commit: '/home/azdevops/last_commit.txt'
 
 stages:
   - stage: Deploy
@@ -19,80 +19,87 @@ stages:
         displayName: Deploy job
         steps:
           - checkout: self
+          - script: |
+              mkdir -p "$(dirname "$PROJECT_DIR")"
+              ln -sfn "$AGENT_DIR" "$PROJECT_DIR"
+              
+              cd "$PROJECT_DIR"
+              ls -la
+            env:
+              PROJECT_DIR: $(project_dir)
+              AGENT_DIR: $(Build.SourcesDirectory)
 
-          - task: CopyFilesOverSSH@0
-            displayName: Copy files to server
-            inputs:
-              sshEndpoint: 'practice-2025'
-              sourceFolder: '$(Build.SourcesDirectory)'
-              contents: '**'
-              targetFolder: '$(project_dir)/new_release'
+          - script: |
+              set -euo pipefail
 
-          - task: SSH@0
-            displayName: Deploy and Check Health
-            inputs:
-              sshEndpoint: 'practice-2025'
-              runOptions: inline
-              inline: |
-                set -e
-
-                cd $(project_dir)
-
-                echo "=== Backup current compose file ==="
-                cp $(compose_file) $(compose_file).bak || true
-
-                echo "=== Stopping existing containers ==="
-                docker compose -f $(compose_file) down
-
-                echo "=== Moving new release files ==="
-                cp -r new_release/* .
-                rm -rf new_release
-
-                echo "=== Building and starting containers ==="
-                docker compose -f $(compose_file) build
-                docker compose -f $(compose_file) up -d
-
-                echo "=== Waiting for containers to initialize ==="
-                sleep 20
-
-                echo "=== Checking containers ==="
-                unhealthy=$(docker ps --filter "health=unhealthy" --format "{{.Names}}")
-                exited=$(docker ps --filter "status=exited" --format "{{.Names}}")
-
-                if [ -n "$unhealthy" ] || [ -n "$exited" ]; then
-                  echo "Detected unhealthy or exited containers:"
-                  echo "Unhealthy: $unhealthy"
-                  echo "Exited: $exited"
-                  echo "Rolling back..."
-                  docker compose -f $(compose_file) down
-                  cp $(compose_file).bak $(compose_file)
-                  docker compose -f $(compose_file) up -d
-                  exit 1
+              redeploy() {
+                redeploy_docker
+                
+                if verification; then
+                  log "✅ Контейнеры успешно подняты"
+                  exit 0
                 fi
+              }
 
-                echo "=== Checking health endpoints ==="
-                health_urls=(
-                  "http://localhost:8761/actuator/health"
-                  "http://localhost:8080/actuator/health"
-                  "http://localhost:8081/actuator/health"
-                  "http://localhost:8082/actuator/health"
-                  "http://localhost:8083/actuator/health"
-                  "http://localhost:8085/actuator/health"
-                )
+              redeploy_docker() {
+                  log " Остановка и очистка старых контейнеров"
+                  docker compose down || {
+                    log "⚠️ Не удалось остановить контейнеры"
+                    true
+                  }
 
-                for url in "${health_urls[@]}"; do
-                  echo "Checking $url"
-                  if ! curl --silent --fail --max-time 5 "$url"; then
-                    echo "Health check failed for $url, rolling back..."
-                    docker compose -f $(compose_file) down
-                    cp $(compose_file).bak $(compose_file)
-                    docker compose -f $(compose_file) up -d
-                    exit 1
-                  fi
-                done
+                  log " Сборка контейнеров"
+                  docker compose build
 
-                echo "=== Cleaning up backup ==="
-                rm -f $(compose_file).bak
+                  log " Запуск контейнеров"
+                  docker compose up -d
+              }
 
-                echo "Deployment completed successfully."
+              verification() {
+                  local timeout=300
+                  local sleep_interval=5
+                  local elapsed=0
 
+                  while [ "$elapsed" -lt "$timeout" ]; do
+                      unhealthy=$(docker ps --format "{{.Names}}: {{.Status}}" | grep -vE "healthy|minio|Started")
+                      if [ -z "$unhealthy" ]; then                      
+                          echo $(git rev-parse HEAD) > "$COMMIT"
+                          echo "✅ Запомнили коммит: $(cat "$COMMIT")"
+                          return 0
+                      fi
+                      sleep "$sleep_interval"
+                      elapsed=$((elapsed + sleep_interval))
+                  done
+
+                  log "Контейнеры не поднялись за $timeout секунд"
+                  log "unhealthy=$(docker ps --format "{{.Names}}: {{.Status}}" | grep -vE "healthy|minio|Started")"
+                  
+                  return 1
+              }
+
+              log() {
+                  echo "[$(date +'%Y-%m-%d %H:%M:%S')] $*"
+              }
+              
+              cd "$PROJECT_DIR"
+
+              echo "Выполнение деплоя..."
+
+              redeploy
+              log "⚠️ При деплое произошла ошибка"
+              
+              if [ -f "$COMMIT" ]; then
+                PREVIOUS_COMMIT=$(cat "$COMMIT")
+                echo "🔙 Восстанавливаем последний рабочий коммит: "$PREVIOUS_COMMIT""
+                git reset --hard "$PREVIOUS_COMMIT"
+                
+              else
+                echo "⚠️ Файл с последним рабочим коммитом не найден!"
+              fi
+            displayName: 'Deploy and Check Health'
+            env:
+              PROJECT_DIR: $(project_dir)
+              GIT_BRANCH: $(git_branch)
+              COMMIT: $(commit)
+              REPO_PROJECT: $(System.TeamProject)
+              REPO_NAME: $(Build.Repository.Name)
