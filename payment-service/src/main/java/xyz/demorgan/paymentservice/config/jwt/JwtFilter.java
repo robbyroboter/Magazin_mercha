@@ -40,6 +40,12 @@ public class JwtFilter extends OncePerRequestFilter {
         setCorsHeaders(request, response);
 
         String token = extractToken(request.getHeader(AUTH_HEADER));
+
+        if (request.getRequestURI().startsWith("/actuator")) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
         if (token == null) {
             log.info("No token provided, proceeding without authentication.");
             filterChain.doFilter(request, response);

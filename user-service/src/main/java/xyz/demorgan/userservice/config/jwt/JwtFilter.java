@@ -33,6 +33,11 @@ public class JwtFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
         log.info("Processing JWT filter for request: {}", request.getRequestURI());
 
+        if (request.getRequestURI().startsWith("/actuator")) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
         if (isPreflightOrPublicEndpoint(request)) {
             filterChain.doFilter(request, response);
             return;
