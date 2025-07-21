@@ -8,7 +8,6 @@ pool:
 
 variables:
   project_dir: '/home/azureuser/online-shop-practice-backend'
-  compose_file: 'docker-compose.yml'
   git_branch: 'azure-pipelines'
 
 stages:
@@ -71,15 +70,15 @@ stages:
                   echo "[$(date +'%Y-%m-%d %H:%M:%S')] $*"
               }
 
-              if [ -d "$project_dir" ]; then
+              if [ -d "$PROJECT_DIR" ]; then
                   echo "Обновление репозитория..."
-                  cd "$project_dir"
+                  cd "$PROJECT_DIR"
                   PREVIOUS_COMMIT=$(git rev-parse HEAD)
                   git pull --autostash
               else
                   echo "Клонирование репозитория..."
-                  git clone -b $git_branch --single-branch git@ssh.dev.azure.com:v3/"$repo_project"/"$repo_name" "$project_dir"
-                  cd "$project_dir"
+                  git clone -b $GIT_BRANCH --single-branch git@ssh.dev.azure.com:v3/"$REPO_PROJECT"/"$REPO_NAME" "$PROJECT_DIR"
+                  cd "$PROJECT_DIR"
               fi
 
               echo "Выполнение деплоя..."
@@ -93,7 +92,6 @@ stages:
             displayName: 'Deploy and Check Health'
             env:
               PROJECT_DIR: $(project_dir)
-              COMPOSE_FILE: $(compose_file)
               GIT_BRANCH: $(git_branch)
               REPO_PROJECT: $(System.TeamProject)
               REPO_NAME: $(Build.Repository.Name)
