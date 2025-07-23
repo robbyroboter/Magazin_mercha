@@ -6,10 +6,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
+import xyz.demorgan.productservice.exception.ResourceNotFoundException;
 import xyz.demorgan.productservice.store.repo.StockItemRepository;
 import xyz.demorgan.productservice.store.dto.StockItemDto;
 import xyz.demorgan.productservice.store.entity.StockItem;
@@ -41,7 +40,7 @@ public class StockItemService {
     public StockItemDto getOne(UUID id) {
         Optional<StockItem> stockItemOptional = stockItemRepository.findById(id);
         return stockItemMapper.toStockItemDto(stockItemOptional.orElseThrow(() ->
-                new ResponseStatusException(HttpStatus.NOT_FOUND, "Entity with id `%s` not found".formatted(id))));
+                new ResourceNotFoundException("StockItem", id)));
     }
 
     public List<StockItemDto> getMany(List<UUID> ids) {
@@ -63,7 +62,7 @@ public class StockItemService {
 
     public StockItemDto patch(UUID id, JsonNode patchNode) throws IOException {
         StockItem stockItem = stockItemRepository.findById(id).orElseThrow(() ->
-                new ResponseStatusException(HttpStatus.NOT_FOUND, "Entity with id `%s` not found".formatted(id)));
+                new ResourceNotFoundException("StockItem", id));
 
         StockItemDto stockItemDto = stockItemMapper.toStockItemDto(stockItem);
         objectMapper.readerForUpdating(stockItemDto).readValue(patchNode);
