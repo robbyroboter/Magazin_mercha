@@ -3,6 +3,7 @@ package xyz.demorgan.productservice.service;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -56,6 +57,7 @@ public class OrderService {
                 .toList();
     }
 
+    @Transactional
     public OrderDto create(OrderDto dto) {
 
         Order order = new Order();
