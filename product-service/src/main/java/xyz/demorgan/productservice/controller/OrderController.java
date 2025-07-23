@@ -6,8 +6,10 @@ import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PagedModel;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import xyz.demorgan.productservice.service.OrderService;
+import xyz.demorgan.productservice.store.dto.OrderCreateDto;
 import xyz.demorgan.productservice.store.dto.OrderDto;
 import xyz.demorgan.productservice.store.filter.OrderFilter;
 
@@ -23,9 +25,10 @@ public class OrderController {
     private final OrderService orderService;
 
     @GetMapping
-    public PagedModel<OrderDto> getAll(@ParameterObject @ModelAttribute OrderFilter filter, @ParameterObject Pageable pageable) {
-        Page<OrderDto> orderDtos = orderService.getAll(filter, pageable);
-        return new PagedModel<>(orderDtos);
+    public PagedModel<OrderDto> getAll(
+            @ParameterObject @ModelAttribute OrderFilter filter,
+            @ParameterObject Pageable pageable) {
+        return new PagedModel<>(orderService.getAll(filter, pageable));
     }
 
     @GetMapping("/{id}")
@@ -39,17 +42,22 @@ public class OrderController {
     }
 
     @PostMapping
-    public OrderDto create(@RequestBody OrderDto dto) {
+    @ResponseStatus(HttpStatus.CREATED)
+    public OrderDto create(@RequestBody OrderCreateDto dto) {
         return orderService.create(dto);
     }
 
     @PatchMapping("/{id}")
-    public OrderDto patch(@PathVariable UUID id, @RequestBody JsonNode patchNode) throws IOException {
+    public OrderDto patch(
+            @PathVariable UUID id,
+            @RequestBody JsonNode patchNode) throws IOException {
         return orderService.patch(id, patchNode);
     }
 
     @PatchMapping
-    public List<UUID> patchMany(@RequestParam List<UUID> ids, @RequestBody JsonNode patchNode) throws IOException {
+    public List<UUID> patchMany(
+            @RequestParam List<UUID> ids,
+            @RequestBody JsonNode patchNode) throws IOException {
         return orderService.patchMany(ids, patchNode);
     }
 
@@ -59,7 +67,9 @@ public class OrderController {
     }
 
     @DeleteMapping
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteMany(@RequestParam List<UUID> ids) {
         orderService.deleteMany(ids);
     }
 }
+

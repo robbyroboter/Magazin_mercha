@@ -31,4 +31,13 @@ public class PhotoController {
         response.put("url", url);
         return ResponseEntity.ok(response);
     }
+
+    @DeleteMapping
+    public ResponseEntity<Void> deletePhoto(
+            @PathVariable UUID productId,
+            @RequestParam("url") String url
+    ) {
+        productService.removePhotoUrl(productId, url);
+        return ResponseEntity.noContent().build();
+    }
 }

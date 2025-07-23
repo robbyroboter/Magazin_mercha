@@ -18,10 +18,7 @@ import xyz.demorgan.productservice.store.repo.ProductRepository;
 import xyz.demorgan.productservice.store.entity.Product;
 
 import java.io.IOException;
-import java.util.Collection;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 
 @RequiredArgsConstructor
 @Service
@@ -99,12 +96,24 @@ public class ProductService {
         productRepository.deleteAllById(ids);
     }
 
-    @Transactional
     public void addPhotoUrl(UUID productId, String url) {
         Product product = productRepository.findById(productId)
                 .orElseThrow(() -> new EntityNotFoundException("Product not found"));
         List<String> photos = product.getPhoto();
         photos.add(url);
+        productRepository.save(product);
+    }
+
+    public void removePhotoUrl(UUID productId, String url) {
+        Product product = productRepository.findById(productId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found"));
+
+        List<String> updatedPhotos = new ArrayList<>(product.getPhoto());
+        if (!updatedPhotos.remove(url)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Photo URL not found in product");
+        }
+
+        product.setPhoto(updatedPhotos);
         productRepository.save(product);
     }
 }
