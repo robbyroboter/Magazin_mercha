@@ -57,23 +57,12 @@ public class OrderService {
                 .toList();
     }
 
-    @Transactional
     public OrderDto create(OrderDto dto) {
-
-        Order order = new Order();
-        order.setCode(dto.getCode());
-        order.setCost(dto.getCost());
-
-        List<Product> products = dto.getProducts().stream()
-                .map(pdto -> productRepository.findById(pdto.getId())
-                        .orElseThrow(() -> new EntityNotFoundException("Product not found: " + pdto.getId())))
-                .collect(Collectors.toList());
-
-        order.setProducts(products);
-
+        Order order = orderMapper.toEntity(dto);
         Order resultOrder = orderRepository.save(order);
         return orderMapper.toOrderDto(resultOrder);
     }
+
 
     public OrderDto patch(UUID id, JsonNode patchNode) throws IOException {
         Order order = orderRepository.findById(id).orElseThrow(() ->
