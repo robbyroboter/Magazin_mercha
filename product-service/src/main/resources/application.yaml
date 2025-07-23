@@ -14,6 +14,7 @@ spring:
     username: ${DB_USER}
     password: ${DB_PASSWORD}
   jpa:
+#    show-sql: true
     hibernate:
       ddl-auto: update
   servlet:
@@ -27,13 +28,9 @@ spring:
 
 logging:
   level:
-    org:
-      hibernate:
-        SQL: DEBUG
-        type:
-          descriptor:
-            sql:
-              BasicBinder: TRACE
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type: TRACE
+    org.hibernate.orm.jdbc.bind: TRACE
 
 management:
   endpoints:
