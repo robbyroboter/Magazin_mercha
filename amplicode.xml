@@ -25,6 +25,11 @@
           <package value="xyz.demorgan.apigateway" />
         </packages>
       </persistence-unit>
+      <persistence-unit moduleName="auth-service" name="Default">
+        <packages>
+          <package value="xyz.demorgan.authservice" />
+        </packages>
+      </persistence-unit>
     </persistence-units>
   </component>
 </project>

@@ -2,15 +2,13 @@ package xyz.demorgan.productservice.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
+import xyz.demorgan.productservice.exception.ResourceNotFoundException;
 import xyz.demorgan.productservice.store.dto.OrderDto;
 import xyz.demorgan.productservice.store.entity.Order;
 import xyz.demorgan.productservice.store.entity.Product;
@@ -47,7 +45,7 @@ public class OrderService {
     public OrderDto getOne(UUID id) {
         Optional<Order> orderOptional = orderRepository.findById(id);
         return orderMapper.toOrderDto(orderOptional.orElseThrow(() ->
-                new ResponseStatusException(HttpStatus.NOT_FOUND, "Entity with id `%s` not found".formatted(id))));
+                new ResourceNotFoundException("Order", id)));
     }
 
     public List<OrderDto> getMany(List<UUID> ids) {
@@ -66,7 +64,7 @@ public class OrderService {
 
     public OrderDto patch(UUID id, JsonNode patchNode) throws IOException {
         Order order = orderRepository.findById(id).orElseThrow(() ->
-                new ResponseStatusException(HttpStatus.NOT_FOUND, "Entity with id `%s` not found".formatted(id)));
+                new ResourceNotFoundException("Order", id));
 
         OrderDto orderDto = orderMapper.toOrderDto(order);
         objectMapper.readerForUpdating(orderDto).readValue(patchNode);

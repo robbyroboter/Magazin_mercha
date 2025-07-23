@@ -7,6 +7,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PagedModel;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.validation.annotation.Validated;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotEmpty;
 import xyz.demorgan.productservice.service.ProductService;
 import xyz.demorgan.productservice.store.dto.ProductDto;
 import xyz.demorgan.productservice.store.filter.ProductFilter;
@@ -19,6 +22,7 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/products")
 @RequiredArgsConstructor
+@Validated
 public class ProductController {
 
     private final ProductService productService;
@@ -35,12 +39,12 @@ public class ProductController {
     }
 
     @GetMapping("/by-ids")
-    public ResponseEntity<List<ProductDto>> getMany(@RequestParam List<UUID> ids) {
+    public ResponseEntity<List<ProductDto>> getMany(@RequestParam @NotEmpty List<UUID> ids) {
         return ResponseEntity.ok(productService.getMany(ids));
     }
 
     @PostMapping
-    public ResponseEntity<ProductDto> create(@RequestBody ProductDto dto) {
+    public ResponseEntity<ProductDto> create(@Valid @RequestBody ProductDto dto) {
         ProductDto Product = productService.create(dto);
         URI location = URI.create("/product-service/products/" + Product.getId());
         return ResponseEntity.created(location).body(Product);
@@ -52,7 +56,7 @@ public class ProductController {
     }
 
     @PatchMapping
-    public ResponseEntity<List<UUID>> patchMany(@RequestParam List<UUID> ids, @RequestBody JsonNode patchNode) throws IOException {
+    public ResponseEntity<List<UUID>> patchMany(@RequestParam @NotEmpty List<UUID> ids, @RequestBody JsonNode patchNode) throws IOException {
         return ResponseEntity.ok(productService.patchMany(ids, patchNode));
     }
 
@@ -63,7 +67,7 @@ public class ProductController {
     }
 
     @DeleteMapping
-    public ResponseEntity<Void> deleteMany(@RequestParam List<UUID> ids) {
+    public ResponseEntity<Void> deleteMany(@RequestParam @NotEmpty List<UUID> ids) {
         productService.deleteMany(ids);
         return ResponseEntity.noContent().build();
     }
