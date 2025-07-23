@@ -2,6 +2,7 @@ package xyz.demorgan.productservice.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -11,15 +12,18 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import xyz.demorgan.productservice.store.dto.OrderDto;
 import xyz.demorgan.productservice.store.entity.Order;
+import xyz.demorgan.productservice.store.entity.Product;
 import xyz.demorgan.productservice.store.filter.OrderFilter;
 import xyz.demorgan.productservice.store.mapper.OrderMapper;
 import xyz.demorgan.productservice.store.repo.OrderRepository;
+import xyz.demorgan.productservice.store.repo.ProductRepository;
 
 import java.io.IOException;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @RequiredArgsConstructor
 @Service
@@ -28,6 +32,8 @@ public class OrderService {
     private final OrderMapper orderMapper;
 
     private final OrderRepository orderRepository;
+
+    private final ProductRepository productRepository;
 
     private final ObjectMapper objectMapper;
 
@@ -51,7 +57,18 @@ public class OrderService {
     }
 
     public OrderDto create(OrderDto dto) {
-        Order order = orderMapper.toEntity(dto);
+
+        Order order = new Order();
+        order.setCode(dto.getCode());
+        order.setCost(dto.getCost());
+
+        List<Product> products = dto.getProducts().stream()
+                .map(pdto -> productRepository.findById(pdto.getId())
+                        .orElseThrow(() -> new EntityNotFoundException("Product not found: " + pdto.getId())))
+                .collect(Collectors.toList());
+
+        order.setProducts(products);
+
         Order resultOrder = orderRepository.save(order);
         return orderMapper.toOrderDto(resultOrder);
     }
