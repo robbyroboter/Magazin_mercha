@@ -105,4 +105,14 @@ public class ProductService {
         photos.add(url);
         productRepository.save(product);
     }
+
+    @Transactional
+    public List<String> removeAllPhotos(UUID productId) {
+        Product product = productRepository.findById(productId)
+                .orElseThrow(() -> new ResourceNotFoundException("Product", productId));
+        List<String> photoUrls = List.copyOf(product.getPhoto());
+        product.getPhoto().clear();
+        productRepository.save(product);
+        return photoUrls;
+    }
 }
