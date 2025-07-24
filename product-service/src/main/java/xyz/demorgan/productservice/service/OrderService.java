@@ -50,6 +50,7 @@ public class OrderService {
                 .toList();
     }
 
+    @Transactional
     public OrderDto create(OrderCreateDto dto) {
         // Собираем заказ и его позиции вручную
         Order order = new Order();
@@ -71,6 +72,7 @@ public class OrderService {
         return orderMapper.toOrderDto(saved);
     }
 
+    @Transactional
     public OrderDto patch(UUID id, JsonNode patchNode) throws IOException {
         Order order = orderRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Order", id));
