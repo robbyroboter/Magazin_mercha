@@ -25,6 +25,12 @@ spring:
     compose:
       enabled: false
 
+#logging:
+#  level:
+#    org.hibernate.SQL: DEBUG
+#    org.hibernate.type: TRACE
+#    org.hibernate.orm.jdbc.bind: TRACE
+
 management:
   endpoints:
     web:
@@ -47,6 +53,10 @@ cloud:
       credentials:
         access-key: ${PRODUCT_AWS_S3_ACCESS_KEY}
         secret-key: ${PRODUCT_AWS_S3_SECRET_KEY}
+
+app:
+  minio:
+    public-url: ${PRODUCT_AWS_S3_PUPLIC_ENDPOINT}
 
 springdoc:
   swagger-ui:

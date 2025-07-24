@@ -12,6 +12,6 @@ import java.util.UUID;
 public class OrderDto {
     UUID id;
     String code;
-    List<ProductDto> products;
+    List<OrderItemDto> items;
     Double cost;
 }

@@ -4,6 +4,7 @@ import io.minio.BucketExistsArgs;
 import io.minio.MakeBucketArgs;
 import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
+import io.minio.RemoveObjectArgs;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -25,6 +26,9 @@ public class PhotoStorageService {
     @Value("${minio.bucket.name:product-photos}")
     private String bucket;
 
+    @Value("${app.minio.public-url}")
+    private String publicEndpoint;
+
     @PostConstruct
     public void ensureBucket() throws Exception {
         boolean exists = minioClient.bucketExists(BucketExistsArgs.builder().bucket(bucket).build());
@@ -45,7 +49,30 @@ public class PhotoStorageService {
                             .build()
             );
         }
-        return String.format("%s/%s/%s", endpointWithoutCredentials(), bucket, objectName);
+        return String.format("%s/%s/%s", publicEndpoint, bucket, objectName);
+    }
+
+    public void deletePhoto(String photoUrl) throws Exception {
+        String objectName = extractObjectNameFromUrl(photoUrl);
+        if (objectName != null) {
+            minioClient.removeObject(
+                    RemoveObjectArgs.builder()
+                            .bucket(bucket)
+                            .object(objectName)
+                            .build()
+            );
+        }
+    }
+
+    private String extractObjectNameFromUrl(String photoUrl) {
+        if (photoUrl == null || photoUrl.isEmpty()) {
+            return null;
+        }
+        String[] parts = photoUrl.split("/");
+        if (parts.length >= 2) {
+            return parts[parts.length - 1];
+        }
+        return null;
     }
 
     private String endpointWithoutCredentials() {
