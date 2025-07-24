@@ -26,6 +26,9 @@ public class PhotoStorageService {
     @Value("${minio.bucket.name:product-photos}")
     private String bucket;
 
+    @Value("${app.minio.public-url}")
+    private String publicEndpoint;
+
     @PostConstruct
     public void ensureBucket() throws Exception {
         boolean exists = minioClient.bucketExists(BucketExistsArgs.builder().bucket(bucket).build());
@@ -46,7 +49,7 @@ public class PhotoStorageService {
                             .build()
             );
         }
-        return String.format("%s/%s/%s", endpointWithoutCredentials(), bucket, objectName);
+        return String.format("%s/%s/%s", publicEndpoint, bucket, objectName);
     }
 
     public void deletePhoto(String photoUrl) throws Exception {
