@@ -6,10 +6,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
+import xyz.demorgan.productservice.exception.ResourceNotFoundException;
 import xyz.demorgan.productservice.store.dto.PriceDto;
 import xyz.demorgan.productservice.store.entity.Price;
 import xyz.demorgan.productservice.store.filter.PriceFilter;
@@ -41,7 +40,7 @@ public class PriceService{
     public PriceDto getOne(UUID id) {
         Optional<Price> priceOptional = priceRepository.findById(id);
         return priceMapper.toPriceDto(priceOptional.orElseThrow(() ->
-                new ResponseStatusException(HttpStatus.NOT_FOUND, "Entity with id `%s` not found".formatted(id))));
+                new ResourceNotFoundException("Price", id)));
     }
 
     public List<PriceDto> getMany(List<UUID> ids) {
@@ -59,7 +58,7 @@ public class PriceService{
 
     public PriceDto patch(UUID id, JsonNode patchNode) throws IOException {
         Price price = priceRepository.findById(id).orElseThrow(() ->
-                new ResponseStatusException(HttpStatus.NOT_FOUND, "Entity with id `%s` not found".formatted(id)));
+                new ResourceNotFoundException("Price", id));
 
         PriceDto priceDto = priceMapper.toPriceDto(price);
         objectMapper.readerForUpdating(priceDto).readValue(patchNode);

@@ -6,9 +6,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
+import xyz.demorgan.productservice.exception.ResourceNotFoundException;
 import xyz.demorgan.productservice.store.dto.WarehouseDto;
 import xyz.demorgan.productservice.store.entity.Warehouse;
 import xyz.demorgan.productservice.store.filter.WarehouseFilter;
@@ -40,7 +39,7 @@ public class WarehouseService{
     public WarehouseDto getOne(UUID id) {
         Optional<Warehouse> warehouseOptional = warehouseRepository.findById(id);
         return warehouseMapper.toWarehouseDto(warehouseOptional.orElseThrow(() ->
-                new ResponseStatusException(HttpStatus.NOT_FOUND, "Entity with id `%s` not found".formatted(id))));
+                new ResourceNotFoundException("Warehouse", id)));
     }
 
     public List<WarehouseDto> getMany(List<UUID> ids) {
@@ -58,7 +57,7 @@ public class WarehouseService{
 
     public WarehouseDto patch(UUID id, JsonNode patchNode) throws IOException {
         Warehouse warehouse = warehouseRepository.findById(id).orElseThrow(() ->
-                new ResponseStatusException(HttpStatus.NOT_FOUND, "Entity with id `%s` not found".formatted(id)));
+                new ResourceNotFoundException("Warehouse", id));
 
         WarehouseDto warehouseDto = warehouseMapper.toWarehouseDto(warehouse);
         objectMapper.readerForUpdating(warehouseDto).readValue(patchNode);

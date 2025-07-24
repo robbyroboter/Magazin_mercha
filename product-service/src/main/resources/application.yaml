@@ -25,6 +25,12 @@ spring:
     compose:
       enabled: false
 
+#logging:
+#  level:
+#    org.hibernate.SQL: DEBUG
+#    org.hibernate.type: TRACE
+#    org.hibernate.orm.jdbc.bind: TRACE
+
 management:
   endpoints:
     web:
