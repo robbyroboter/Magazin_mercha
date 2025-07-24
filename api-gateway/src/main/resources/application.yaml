@@ -18,7 +18,7 @@ spring:
               - DELETE
               - OPTIONS
             allowedHeaders: "*"
-            allowCredentials: false
+            allowCredentials: true
       discovery:
         locator:
           enabled: true
