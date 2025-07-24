@@ -6,9 +6,8 @@ import org.mapstruct.MappingConstants;
 import xyz.demorgan.productservice.store.dto.OrderItemDto;
 import xyz.demorgan.productservice.store.entity.OrderItem;
 
-@Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
+@Mapper(componentModel = "spring")
 public interface OrderItemMapper {
-
     @Mapping(source = "product.id", target = "productId")
     OrderItemDto toDto(OrderItem item);
 }
