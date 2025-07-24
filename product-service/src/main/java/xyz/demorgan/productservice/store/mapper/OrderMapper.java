@@ -1,17 +1,17 @@
 package xyz.demorgan.productservice.store.mapper;
 
-import org.mapstruct.Mapper;
-import org.mapstruct.MappingConstants;
-import org.mapstruct.MappingTarget;
-import org.mapstruct.ReportingPolicy;
+import org.mapstruct.*;
+import xyz.demorgan.productservice.store.dto.OrderCreateDto;
 import xyz.demorgan.productservice.store.dto.OrderDto;
 import xyz.demorgan.productservice.store.entity.Order;
 
-@Mapper(unmappedTargetPolicy = ReportingPolicy.IGNORE, componentModel = MappingConstants.ComponentModel.SPRING, uses = {ProductMapper.class})
+@Mapper(
+        componentModel = MappingConstants.ComponentModel.SPRING,
+        unmappedTargetPolicy = ReportingPolicy.IGNORE,
+        uses = {OrderItemMapper.class}
+)
 public interface OrderMapper {
-    Order toEntity(OrderDto orderDto);
-
+    @Mapping(source = "items", target = "items")
     OrderDto toOrderDto(Order order);
-
-    Order updateWithNull(OrderDto orderDto, @MappingTarget Order order);
+    void updateOrderFromDto(OrderDto dto, @MappingTarget Order order);
 }
