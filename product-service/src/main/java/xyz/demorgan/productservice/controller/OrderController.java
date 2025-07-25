@@ -7,6 +7,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PagedModel;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import xyz.demorgan.productservice.service.OrderService;
 import xyz.demorgan.productservice.store.dto.OrderCreateDto;
@@ -25,6 +26,7 @@ public class OrderController {
     private final OrderService orderService;
 
     @GetMapping
+    @PreAuthorize("isAuthenticated()")
     public PagedModel<OrderDto> getAll(
             @ParameterObject @ModelAttribute OrderFilter filter,
             @ParameterObject Pageable pageable) {
@@ -37,6 +39,7 @@ public class OrderController {
     }
 
     @GetMapping("/by-ids")
+    @PreAuthorize("isAuthenticated()")
     public List<OrderDto> getMany(@RequestParam List<UUID> ids) {
         return orderService.getMany(ids);
     }
