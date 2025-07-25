@@ -47,7 +47,6 @@ public class WebSecurityConfiguration {
                                 "/products/**",
                                 "/stockItems/**",
                                 "/prices/**",
-                                "/orders/**",
                                 "/warehouses/**"
                         ).permitAll()
                         .requestMatchers(HttpMethod.POST,
