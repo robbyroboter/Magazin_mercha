@@ -53,16 +53,20 @@ public class JwtFilter extends OncePerRequestFilter {
         }
 
         try {
-            processTokenAuthentication(token);
+            if (jwtTokenUtils.validateToken(token)) {
+                processTokenAuthentication(token);
+
+                response.setHeader("USER-ID", jwtTokenUtils.getUserIdFromToken(token).toString());
+                response.setHeader("USER-ROLES", String.join(",", jwtTokenUtils.getRolesFromToken(token)));
+                response.setHeader("USER-NAME", jwtTokenUtils.getUsernameFromToken(token));
+            } else {
+                log.warn("Invalid token provided for request: {}", request.getRequestURI());
+                SecurityContextHolder.clearContext();
+            }
         } catch (Exception e) {
-            log.warn("Token processing failed: {}", e.getMessage());
+            log.warn("Token processing failed for request {}: {}", request.getRequestURI(), e.getMessage());
             SecurityContextHolder.clearContext();
         }
-
-        response.setHeader("USER-ID", jwtTokenUtils.getUserIdFromToken(token).toString());
-        response.setHeader("USER-ROLES", String.join(",", jwtTokenUtils.getRolesFromToken(token)));
-        response.setHeader("USER-NAME", jwtTokenUtils.getUsernameFromToken(token));
-
 
         filterChain.doFilter(request, response);
     }
