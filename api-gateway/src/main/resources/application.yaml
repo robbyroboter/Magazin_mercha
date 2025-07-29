@@ -17,7 +17,8 @@ spring:
               - PUT
               - DELETE
               - OPTIONS
-            allowedHeaders: "*"
+            allowedHeaders: "Authorization,Content-Type,X-Requested-With"
+            exposedHeaders: "Location,Content-Disposition,USER-ID,USER-ROLES,USER-NAME"
             allowCredentials: true
       discovery:
         locator:
