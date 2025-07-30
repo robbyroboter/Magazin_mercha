@@ -42,8 +42,6 @@ public class JwtFilter extends OncePerRequestFilter {
             return;
         }
 
-        setCorsHeaders(request, response);
-
         String token = extractToken(request.getHeader(AUTH_HEADER));
         if (token == null) {
             log.info("No token provided, proceeding without authentication.");
@@ -72,11 +70,6 @@ public class JwtFilter extends OncePerRequestFilter {
 
     private boolean isPreflightOrPublicEndpoint(HttpServletRequest request) {
         return "OPTIONS".equalsIgnoreCase(request.getMethod());
-    }
-
-    private void setCorsHeaders(HttpServletRequest request, HttpServletResponse response) {
-        response.setHeader("Access-Control-Allow-Origin", request.getHeader("Origin"));
-        response.setHeader("Access-Control-Allow-Credentials", "true");
     }
 
     private String extractToken(String header) {

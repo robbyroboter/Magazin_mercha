@@ -30,3 +30,13 @@ eureka:
   client:
     service-url:
       defaultZone: ${EUREKA_DEFAULT_ZONE}
+
+springdoc:
+  swagger-ui:
+    path: /docs
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+
+jwt:
+  secret: ${JWT_SECRET}
