@@ -14,11 +14,12 @@ spring:
             allowedMethods:
               - GET
               - POST
+              - PATCH
               - PUT
               - DELETE
               - OPTIONS
             allowedHeaders: "Authorization,Content-Type,X-Requested-With"
-            exposedHeaders: "Location,Content-Disposition,USER-ID,USER-ROLES,USER-NAME"
+            exposedHeaders: "*"
             allowCredentials: true
       discovery:
         locator:
