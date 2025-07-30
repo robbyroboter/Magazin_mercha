@@ -11,8 +11,10 @@ public interface UserServiceInternal {
     UserToJWTDTO createUser(UserCreateDTO dto);
     UserToJWTDTO authenticateUser(UserAuthDTO dto);
 
-    UserToJWTDTO updateUserProfile(UserUpdateDPO dto);
-    UserToJWTDTO updateUserSecurity(UserSecurityUpdateDTO dto);
+
+    UserToJWTDTO updateUserProfile(UUID userId, UserUpdateDPO dto);
+    UserToJWTDTO updatePassword(UUID userId, UserPasswordUpdateDTO dto);
+    UserToJWTDTO updateUserSecurity(UUID userId, UserSecurityUpdateDTO dto);
 
     void deleteUser(UUID userId);
 }
