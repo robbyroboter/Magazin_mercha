@@ -50,6 +50,13 @@ public class OrderService {
                 .toList();
     }
 
+    public List<OrderDto> getOrdersByProductId(UUID productId) {
+        List<Order> orders = orderRepository.findOrdersByProductId(productId);
+        return orders.stream()
+                .map(orderMapper::toOrderDto)
+                .toList();
+    }
+
     @Transactional
     public OrderDto create(OrderCreateDto dto) {
         // Собираем заказ и его позиции вручную

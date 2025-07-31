@@ -44,6 +44,13 @@ public class OrderController {
         return orderService.getMany(ids);
     }
 
+    @GetMapping("/by-product/{productId}")
+    @PreAuthorize("isAuthenticated()")
+    public List<OrderDto> getOrdersByProduct(@PathVariable UUID productId) {
+        return orderService.getOrdersByProductId(productId);
+    }
+
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public OrderDto create(@RequestBody OrderCreateDto dto) {
