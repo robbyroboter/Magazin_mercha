@@ -15,4 +15,6 @@ public interface ReceiptService {
     ReceiptDto getOne(UUID id);
 
     List<ReceiptDto> getMany(List<UUID> ids);
+
+    List<ReceiptDto> getByOrderId(UUID orderId);
 }

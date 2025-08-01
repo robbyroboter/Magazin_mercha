@@ -44,4 +44,11 @@ public class ReceiptServiceImpl implements ReceiptService {
                 .toList();
     }
 
+    @Override
+    public List<ReceiptDto> getByOrderId(UUID orderId) {
+        return receiptRepository.findByOrderId(orderId).stream()
+                .map(receiptMapper::toReceiptDto)
+                .toList();
+    }
+
 }
