@@ -4,13 +4,15 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.util.StringUtils;
 import xyz.demorgan.productservice.store.entity.Product;
 
+import java.util.List;
 import java.util.UUID;
 
-public record ProductFilter(UUID id, String categoryStarts, Long code, String nameStarts, Double priceGte, Double priceLte, String photo,
+public record ProductFilter(UUID id, String categoryStarts, List<String> categories, Long code, String nameStarts, Double priceGte, Double priceLte, String photo,
                             String description) {
     public Specification<Product> toSpecification() {
         return Specification.where(idSpec())
                 .and(categoryStartsSpec())
+                .and(categoriesSpec())
                 .and(codeSpec())
                 .and(nameStartsSpec())
                 .and(priceGteSpec())
@@ -29,6 +31,12 @@ public record ProductFilter(UUID id, String categoryStarts, Long code, String na
         return ((root, query, cb) -> StringUtils.hasText(categoryStarts)
                 ? cb.like(cb.lower(root.get("category")), categoryStarts.toLowerCase() + "%")
                 : null);
+    }
+
+    private Specification<Product> categoriesSpec() {
+        return (root, query, cb) -> categories != null && !categories.isEmpty()
+                ? root.get("category").in(categories)
+                : null;
     }
 
     private Specification<Product> codeSpec() {
