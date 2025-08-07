@@ -16,8 +16,6 @@ import xyz.demorgan.paymentservice.store.dto.ReceiptDto;
 @RequiredArgsConstructor
 @Tag(name = "Payment controller", description = "Main controller for receipts")
 public class PaymentController {
-    // This controller can be expanded with payment-related endpoints in the future.
-    // Currently, it serves as a placeholder for payment-related operations.
     private final PaymentService paymentService;
 
     @PostMapping()

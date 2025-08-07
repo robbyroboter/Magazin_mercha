@@ -40,4 +40,11 @@ public class ReceiptController {
     public List<ReceiptDto> getMany(@RequestParam List<UUID> ids) {
         return receiptService.getMany(ids);
     }
+
+    @GetMapping("/by-order/{orderId}")
+    @Operation(summary = "Get receipts by Order ID", description = "Returns all receipts related to a specific order")
+    public List<ReceiptDto> getByOrderId(@PathVariable UUID orderId) {
+        return receiptService.getByOrderId(orderId);
+    }
+
 }
