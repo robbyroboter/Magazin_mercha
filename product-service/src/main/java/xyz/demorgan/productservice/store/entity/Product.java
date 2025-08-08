@@ -3,6 +3,8 @@ package xyz.demorgan.productservice.store.entity;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.SQLRestriction;
+import org.hibernate.annotations.Where;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -12,6 +14,7 @@ import java.util.UUID;
 @Setter
 @Entity
 @Table(name = "product")
+@SQLRestriction("exists = true")
 public class Product {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
@@ -39,5 +42,8 @@ public class Product {
 
     @Column(name = "description")
     private String description;
+
+    @Column(nullable = false)
+    private boolean exists = true;
 
 }

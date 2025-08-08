@@ -50,6 +50,10 @@ public class ProductService {
                 .toList();
     }
 
+    public List<String> getAllCategories() {
+        return productRepository.findAllDistinctCategories();
+    }
+
     public ProductDto create(ProductDto dto) {
         Product product = productMapper.toEntity(dto);
         Product resultProduct = productRepository.save(product);
@@ -85,16 +89,22 @@ public class ProductService {
 
     @Transactional
     public ProductDto delete(UUID id) {
-        Product product = productRepository.findById(id).orElse(null);
-        if (product != null) {
-            productRepository.delete(product);
-        }
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Product", id));
+
+        product.setExists(false);
+        productRepository.save(product);
+
         return productMapper.toProductDto(product);
     }
 
     @Transactional
     public void deleteMany(List<UUID> ids) {
-        productRepository.deleteAllById(ids);
+        List<Product> products = productRepository.findAllById(ids);
+        for (Product product : products) {
+            product.setExists(false);
+        }
+        productRepository.saveAll(products);
     }
 
     @Transactional
