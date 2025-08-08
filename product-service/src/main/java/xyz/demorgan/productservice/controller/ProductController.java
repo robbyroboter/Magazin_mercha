@@ -43,6 +43,11 @@ public class ProductController {
         return ResponseEntity.ok(productService.getMany(ids));
     }
 
+    @GetMapping("/categories")
+    public List<String> getCategories() {
+        return productService.getAllCategories();
+    }
+
     @PostMapping
     public ResponseEntity<ProductDto> create(@Valid @RequestBody ProductDto dto) {
         ProductDto Product = productService.create(dto);
