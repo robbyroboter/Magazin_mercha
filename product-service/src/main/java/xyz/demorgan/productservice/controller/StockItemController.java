@@ -43,6 +43,11 @@ public class StockItemController {
         return stockItemService.getTotalCountByProductId(productId);
     }
 
+    @GetMapping("/by-product/{productId}")
+    public List<StockItemDto> getAllByProductId(@PathVariable UUID productId) {
+        return stockItemService.getAllByProductId(productId);
+    }
+
     @PostMapping
     public StockItemDto create(@RequestBody StockItemDto dto) {
         return stockItemService.create(dto);

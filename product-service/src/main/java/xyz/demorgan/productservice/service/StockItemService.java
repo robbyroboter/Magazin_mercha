@@ -54,6 +54,13 @@ public class StockItemService {
         return stockItemRepository.sumCountByProductId(productId);
     }
 
+    public List<StockItemDto> getAllByProductId(UUID productId) {
+        List<StockItem> stockItems = stockItemRepository.findStockItemsByProductId(productId);
+        return stockItems.stream()
+                .map(stockItemMapper::toStockItemDto)
+                .toList();
+    }
+
     public StockItemDto create(StockItemDto dto) {
         StockItem stockItem = stockItemMapper.toEntity(dto);
         StockItem resultStockItem = stockItemRepository.save(stockItem);
