@@ -92,7 +92,7 @@ public class ProductService {
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Product", id));
 
-        product.setExists(false);
+        product.setVisible(false);
         productRepository.save(product);
 
         return productMapper.toProductDto(product);
@@ -102,7 +102,7 @@ public class ProductService {
     public void deleteMany(List<UUID> ids) {
         List<Product> products = productRepository.findAllById(ids);
         for (Product product : products) {
-            product.setExists(false);
+            product.setVisible(false);
         }
         productRepository.saveAll(products);
     }
