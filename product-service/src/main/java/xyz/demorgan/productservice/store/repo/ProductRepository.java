@@ -9,6 +9,6 @@ import java.util.List;
 import java.util.UUID;
 
 public interface ProductRepository extends JpaRepository<Product, UUID>, JpaSpecificationExecutor<Product> {
-    @Query("SELECT DISTINCT p.category FROM Product p WHERE p.exists = true")
+    @Query("SELECT DISTINCT p.category FROM Product p WHERE p.visible = true")
     List<String> findAllDistinctCategories();
 }
