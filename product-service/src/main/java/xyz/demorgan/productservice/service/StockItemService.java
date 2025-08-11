@@ -9,6 +9,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import xyz.demorgan.productservice.exception.ResourceNotFoundException;
+import xyz.demorgan.productservice.store.entity.StockItemId;
 import xyz.demorgan.productservice.store.repo.StockItemRepository;
 import xyz.demorgan.productservice.store.dto.StockItemDto;
 import xyz.demorgan.productservice.store.entity.StockItem;
@@ -37,13 +38,14 @@ public class StockItemService {
         return stockItems.map(stockItemMapper::toStockItemDto);
     }
 
-    public StockItemDto getOne(UUID id) {
+    public StockItemDto getOne(UUID productId, UUID warehouseId) {
+        StockItemId id = new StockItemId(productId, warehouseId);
         Optional<StockItem> stockItemOptional = stockItemRepository.findById(id);
         return stockItemMapper.toStockItemDto(stockItemOptional.orElseThrow(() ->
                 new ResourceNotFoundException("StockItem", id)));
     }
 
-    public List<StockItemDto> getMany(List<UUID> ids) {
+    public List<StockItemDto> getMany(List<StockItemId> ids) {
         List<StockItem> stockItems = stockItemRepository.findAllById(ids);
         return stockItems.stream()
                 .map(stockItemMapper::toStockItemDto)
@@ -67,7 +69,8 @@ public class StockItemService {
         return stockItemMapper.toStockItemDto(resultStockItem);
     }
 
-    public StockItemDto patch(UUID id, JsonNode patchNode) throws IOException {
+    public StockItemDto patch(UUID productId, UUID warehouseId, JsonNode patchNode) throws IOException {
+        StockItemId id = new StockItemId(productId, warehouseId);
         StockItem stockItem = stockItemRepository.findById(id).orElseThrow(() ->
                 new ResourceNotFoundException("StockItem", id));
 
@@ -79,7 +82,7 @@ public class StockItemService {
         return stockItemMapper.toStockItemDto(resultStockItem);
     }
 
-    public List<UUID> patchMany(List<UUID> ids, JsonNode patchNode) throws IOException {
+    public List<StockItemId> patchMany(List<StockItemId> ids, JsonNode patchNode) throws IOException {
         Collection<StockItem> stockItems = stockItemRepository.findAllById(ids);
 
         for (StockItem stockItem : stockItems) {
@@ -95,7 +98,8 @@ public class StockItemService {
     }
 
     @Transactional
-    public StockItemDto delete(UUID id) {
+    public StockItemDto delete(UUID productId, UUID warehouseId) {
+        StockItemId id = new StockItemId(productId, warehouseId);
         StockItem stockItem = stockItemRepository.findById(id).orElse(null);
         if (stockItem != null) {
             stockItemRepository.delete(stockItem);
@@ -104,7 +108,7 @@ public class StockItemService {
     }
 
     @Transactional
-    public void deleteMany(List<UUID> ids) {
+    public void deleteMany(List<StockItemId> ids) {
         stockItemRepository.deleteAllById(ids);
     }
 }
