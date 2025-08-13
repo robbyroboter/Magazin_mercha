@@ -9,7 +9,8 @@ import java.util.UUID;
  */
 @Value
 public class StockItemDto {
-    UUID id;
+    UUID productId;
+    UUID warehouseId;
     ProductDto product;
     WarehouseDto warehouse;
     Long quantity;

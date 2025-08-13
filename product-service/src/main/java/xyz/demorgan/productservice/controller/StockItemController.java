@@ -9,6 +9,7 @@ import org.springframework.data.web.PagedModel;
 import org.springframework.web.bind.annotation.*;
 import xyz.demorgan.productservice.service.StockItemService;
 import xyz.demorgan.productservice.store.dto.StockItemDto;
+import xyz.demorgan.productservice.store.entity.StockItemId;
 import xyz.demorgan.productservice.store.filter.StockItemFilter;
 
 import java.io.IOException;
@@ -28,13 +29,16 @@ public class StockItemController {
         return new PagedModel<>(stockItemDtos);
     }
 
-    @GetMapping("/{id}")
-    public StockItemDto getOne(@PathVariable UUID id) {
-        return stockItemService.getOne(id);
+    @GetMapping("/{productId}/{warehouseId}")
+    public StockItemDto getOne(
+            @PathVariable UUID productId,
+            @PathVariable UUID warehouseId
+    ) {
+        return stockItemService.getOne(productId, warehouseId);
     }
 
     @GetMapping("/by-ids")
-    public List<StockItemDto> getMany(@RequestParam List<UUID> ids) {
+    public List<StockItemDto> getMany(@RequestParam List<StockItemId> ids) {
         return stockItemService.getMany(ids);
     }
 
@@ -53,23 +57,30 @@ public class StockItemController {
         return stockItemService.create(dto);
     }
 
-    @PatchMapping("/{id}")
-    public StockItemDto patch(@PathVariable UUID id, @RequestBody JsonNode patchNode) throws IOException {
-        return stockItemService.patch(id, patchNode);
+    @PatchMapping("/{productId}/{warehouseId}")
+    public StockItemDto patch(
+            @PathVariable UUID productId,
+            @PathVariable UUID warehouseId,
+            @RequestBody JsonNode patchNode
+    ) throws IOException {
+        return stockItemService.patch(productId, warehouseId, patchNode);
     }
 
     @PatchMapping
-    public List<UUID> patchMany(@RequestParam List<UUID> ids, @RequestBody JsonNode patchNode) throws IOException {
+    public List<StockItemId> patchMany(@RequestParam List<StockItemId> ids, @RequestBody JsonNode patchNode) throws IOException {
         return stockItemService.patchMany(ids, patchNode);
     }
 
-    @DeleteMapping("/{id}")
-    public StockItemDto delete(@PathVariable UUID id) {
-        return stockItemService.delete(id);
+    @DeleteMapping("/{productId}/{warehouseId}")
+    public StockItemDto delete(
+            @PathVariable UUID productId,
+            @PathVariable UUID warehouseId
+    ) {
+        return stockItemService.delete(productId, warehouseId);
     }
 
     @DeleteMapping
-    public void deleteMany(@RequestParam List<UUID> ids) {
+    public void deleteMany(@RequestParam List<StockItemId> ids) {
         stockItemService.deleteMany(ids);
     }
 }

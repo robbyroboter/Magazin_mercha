@@ -1,0 +1,452 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.31.xsd"
+        objectQuotingStrategy="QUOTE_ONLY_RESERVED_WORDS">
+
+    <changeSet id="1754921718886-1" author="rostislavzuev">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <not>
+                <tableExists tableName="order_"/>
+            </not>
+        </preConditions>
+
+        <createTable tableName="order_">
+            <column name="id" type="UUID">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="pk_order_"/>
+            </column>
+            <column name="code" type="VARCHAR(255)"/>
+            <column name="cost" type="DOUBLE"/>
+        </createTable>
+    </changeSet>
+
+    <!-- 2: order_item table -->
+    <changeSet id="1754921718886-2" author="rostislavzuev">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <not>
+                <tableExists tableName="order_item"/>
+            </not>
+        </preConditions>
+
+        <createTable tableName="order_item">
+            <column name="id" type="UUID">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="pk_order_item"/>
+            </column>
+            <column name="order_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="product_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="quantity" type="INT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <!-- 3: price table -->
+    <changeSet id="1754921718886-3" author="rostislavzuev">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <not>
+                <tableExists tableName="price"/>
+            </not>
+        </preConditions>
+
+        <createTable tableName="price">
+            <column name="id" type="UUID">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="pk_price"/>
+            </column>
+            <column name="price" type="DOUBLE"/>
+            <column name="date_from" type="DATETIME"/>
+            <column name="date_to" type="DATETIME"/>
+            <column name="product_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <!-- 4: product table -->
+    <changeSet id="1754921718886-4" author="rostislavzuev">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <not>
+                <tableExists tableName="product"/>
+            </not>
+        </preConditions>
+
+        <createTable tableName="product">
+            <column name="id" type="UUID">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="pk_product"/>
+            </column>
+            <column name="category" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="code" type="BIGINT"/>
+            <column name="name" type="VARCHAR(255)"/>
+            <column name="price" type="DOUBLE"/>
+            <column name="description" type="VARCHAR(255)"/>
+            <column defaultValueBoolean="true" name="visible" type="boolean">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <!-- 5: product_photos table -->
+    <changeSet id="1754921718886-5" author="rostislavzuev">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <not>
+                <tableExists tableName="product_photos"/>
+            </not>
+        </preConditions>
+
+        <createTable tableName="product_photos">
+            <column name="product_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="photo_url" type="VARCHAR(255)"/>
+        </createTable>
+    </changeSet>
+
+    <!-- 6: stock_item table (composite PK) -->
+    <changeSet id="1754921718886-6" author="rostislavzuev">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <not>
+                <tableExists tableName="stock_item"/>
+            </not>
+        </preConditions>
+
+        <createTable tableName="stock_item">
+            <column name="quantity" type="BIGINT"/>
+            <column name="product_id" type="UUID">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="pk_stock_item"/>
+            </column>
+            <column name="warehouse_id" type="UUID">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="pk_stock_item"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <!-- 7: warehouse table -->
+    <changeSet id="1754921718886-7" author="rostislavzuev">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <not>
+                <tableExists tableName="warehouse"/>
+            </not>
+        </preConditions>
+
+        <createTable tableName="warehouse">
+            <column name="id" type="UUID">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="pk_warehouse"/>
+            </column>
+            <column name="address" type="VARCHAR(255)"/>
+            <column name="max_capacity" type="BIGINT"/>
+        </createTable>
+    </changeSet>
+
+    <!-- 8: FK order_item -> order_ -->
+    <changeSet id="1754921718886-8" author="rostislavzuev">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <and>
+                <tableExists tableName="order_item"/>
+                <tableExists tableName="order_"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="FK_ORDER_ITEM_ON_ORDER"/>
+                </not>
+            </and>
+        </preConditions>
+
+        <addForeignKeyConstraint baseColumnNames="order_id" baseTableName="order_item"
+                                 constraintName="FK_ORDER_ITEM_ON_ORDER" referencedColumnNames="id"
+                                 referencedTableName="order_"/>
+    </changeSet>
+
+    <!-- 9: FK order_item -> product -->
+    <changeSet id="1754921718886-9" author="rostislavzuev">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <and>
+                <tableExists tableName="order_item"/>
+                <tableExists tableName="product"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="FK_ORDER_ITEM_ON_PRODUCT"/>
+                </not>
+            </and>
+        </preConditions>
+
+        <addForeignKeyConstraint baseColumnNames="product_id" baseTableName="order_item"
+                                 constraintName="FK_ORDER_ITEM_ON_PRODUCT" referencedColumnNames="id"
+                                 referencedTableName="product"/>
+    </changeSet>
+
+    <!-- 10: FK price -> product -->
+    <changeSet id="1754921718886-10" author="rostislavzuev">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <and>
+                <tableExists tableName="price"/>
+                <tableExists tableName="product"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="FK_PRICE_ON_PRODUCT"/>
+                </not>
+            </and>
+        </preConditions>
+
+        <addForeignKeyConstraint baseColumnNames="product_id" baseTableName="price" constraintName="FK_PRICE_ON_PRODUCT"
+                                 referencedColumnNames="id" referencedTableName="product"/>
+    </changeSet>
+
+    <!-- 11: FK stock_item -> product -->
+    <changeSet id="1754921718886-11" author="rostislavzuev">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <and>
+                <tableExists tableName="stock_item"/>
+                <tableExists tableName="product"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="FK_STOCK_ITEM_ON_PRODUCT"/>
+                </not>
+            </and>
+        </preConditions>
+
+        <addForeignKeyConstraint baseColumnNames="product_id" baseTableName="stock_item"
+                                 constraintName="FK_STOCK_ITEM_ON_PRODUCT" referencedColumnNames="id"
+                                 referencedTableName="product"/>
+    </changeSet>
+
+    <!-- 12: FK stock_item -> warehouse -->
+    <changeSet id="1754921718886-12" author="rostislavzuev">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <and>
+                <tableExists tableName="stock_item"/>
+                <tableExists tableName="warehouse"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="FK_STOCK_ITEM_ON_WAREHOUSE"/>
+                </not>
+            </and>
+        </preConditions>
+
+        <addForeignKeyConstraint baseColumnNames="warehouse_id" baseTableName="stock_item"
+                                 constraintName="FK_STOCK_ITEM_ON_WAREHOUSE" referencedColumnNames="id"
+                                 referencedTableName="warehouse"/>
+    </changeSet>
+
+    <!-- 13: FK product_photos -> product -->
+    <changeSet id="1754921718886-13" author="rostislavzuev">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <and>
+                <tableExists tableName="product_photos"/>
+                <tableExists tableName="product"/>
+                <not>
+                    <foreignKeyConstraintExists foreignKeyName="fk_product_photos_on_product"/>
+                </not>
+            </and>
+        </preConditions>
+
+        <addForeignKeyConstraint baseColumnNames="product_id" baseTableName="product_photos"
+                                 constraintName="fk_product_photos_on_product" referencedColumnNames="id"
+                                 referencedTableName="product"/>
+    </changeSet>
+
+    <!-- 14: test data - products (only if product exists and is empty) -->
+    <changeSet id="1754921718886-14" author="rostislavzuev">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <and>
+                <tableExists tableName="product"/>
+                <sqlCheck expectedResult="0">SELECT COUNT(*) FROM product</sqlCheck>
+            </and>
+        </preConditions>
+
+        <insert tableName="product">
+            <column name="id" value="14ad5f44-bbcb-44e8-a9b1-372f67e9caa9"/>
+            <column name="category" value="electronics"/>
+            <column name="code" valueNumeric="1001"/>
+            <column name="name" value="Smartphone X"/>
+            <column name="price" valueNumeric="499.99"/>
+            <column name="description" value="Test smartphone"/>
+            <column name="visible" valueBoolean="true"/>
+        </insert>
+
+        <insert tableName="product">
+            <column name="id" value="a1e3f111-2222-4444-8888-abcdef000001"/>
+            <column name="category" value="electronics"/>
+            <column name="code" valueNumeric="1002"/>
+            <column name="name" value="Laptop Z"/>
+            <column name="price" valueNumeric="899.50"/>
+            <column name="description" value="Test laptop"/>
+            <column name="visible" valueBoolean="true"/>
+        </insert>
+
+        <insert tableName="product">
+            <column name="id" value="b2f3c333-3333-4444-9999-abcdef000002"/>
+            <column name="category" value="home"/>
+            <column name="code" valueNumeric="2001"/>
+            <column name="name" value="Electric Kettle"/>
+            <column name="price" valueNumeric="39.90"/>
+            <column name="description" value="Test kettle"/>
+            <column name="visible" valueBoolean="true"/>
+        </insert>
+
+        <rollback>
+            <delete tableName="product">
+                <where>id IN (
+                    '14ad5f44-bbcb-44e8-a9b1-372f67e9caa9',
+                    'a1e3f111-2222-4444-8888-abcdef000001',
+                    'b2f3c333-3333-4444-9999-abcdef000002'
+                    )</where>
+            </delete>
+        </rollback>
+    </changeSet>
+
+    <!-- 15: test data - product_photos (only if product_photos exists and empty) -->
+    <changeSet id="1754921718886-15" author="rostislavzuev">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <and>
+                <tableExists tableName="product_photos"/>
+                <sqlCheck expectedResult="0">SELECT COUNT(*) FROM product_photos</sqlCheck>
+            </and>
+        </preConditions>
+
+        <insert tableName="product_photos">
+            <column name="product_id" value="14ad5f44-bbcb-44e8-a9b1-372f67e9caa9"/>
+            <column name="photo_url" value="https://example.com/img/smartphone1.jpg"/>
+        </insert>
+        <insert tableName="product_photos">
+            <column name="product_id" value="14ad5f44-bbcb-44e8-a9b1-372f67e9caa9"/>
+            <column name="photo_url" value="https://example.com/img/smartphone2.jpg"/>
+        </insert>
+        <insert tableName="product_photos">
+            <column name="product_id" value="a1e3f111-2222-4444-8888-abcdef000001"/>
+            <column name="photo_url" value="https://example.com/img/laptop.jpg"/>
+        </insert>
+
+        <rollback>
+            <delete tableName="product_photos">
+                <where>product_id IN (
+                    '14ad5f44-bbcb-44e8-a9b1-372f67e9caa9',
+                    'a1e3f111-2222-4444-8888-abcdef000001'
+                    )</where>
+            </delete>
+        </rollback>
+    </changeSet>
+
+    <!-- 16: test data - warehouses -->
+    <changeSet id="1754921718886-16" author="rostislavzuev">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <and>
+                <tableExists tableName="warehouse"/>
+                <sqlCheck expectedResult="0">SELECT COUNT(*) FROM warehouse</sqlCheck>
+            </and>
+        </preConditions>
+
+        <insert tableName="warehouse">
+            <column name="id" value="f1a11111-aaaa-4bbb-8ccc-000000000001"/>
+            <column name="address" value="Minsk, 1st street"/>
+            <column name="max_capacity" valueNumeric="10000"/>
+        </insert>
+        <insert tableName="warehouse">
+            <column name="id" value="f1a11111-aaaa-4bbb-8ccc-000000000002"/>
+            <column name="address" value="Vilnius, 2nd avenue"/>
+            <column name="max_capacity" valueNumeric="5000"/>
+        </insert>
+
+        <rollback>
+            <delete tableName="warehouse">
+                <where>id IN (
+                    'f1a11111-aaaa-4bbb-8ccc-000000000001',
+                    'f1a11111-aaaa-4bbb-8ccc-000000000002'
+                    )</where>
+            </delete>
+        </rollback>
+    </changeSet>
+
+    <!-- 17: test data - stock_item -->
+    <changeSet id="1754921718886-17" author="rostislavzuev">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <and>
+                <tableExists tableName="stock_item"/>
+                <sqlCheck expectedResult="0">SELECT COUNT(*) FROM stock_item</sqlCheck>
+            </and>
+        </preConditions>
+
+        <insert tableName="stock_item">
+            <column name="product_id" value="14ad5f44-bbcb-44e8-a9b1-372f67e9caa9"/>
+            <column name="warehouse_id" value="f1a11111-aaaa-4bbb-8ccc-000000000001"/>
+            <column name="quantity" valueNumeric="50"/>
+        </insert>
+        <insert tableName="stock_item">
+            <column name="product_id" value="14ad5f44-bbcb-44e8-a9b1-372f67e9caa9"/>
+            <column name="warehouse_id" value="f1a11111-aaaa-4bbb-8ccc-000000000002"/>
+            <column name="quantity" valueNumeric="20"/>
+        </insert>
+        <insert tableName="stock_item">
+            <column name="product_id" value="a1e3f111-2222-4444-8888-abcdef000001"/>
+            <column name="warehouse_id" value="f1a11111-aaaa-4bbb-8ccc-000000000001"/>
+            <column name="quantity" valueNumeric="10"/>
+        </insert>
+
+        <rollback>
+            <delete tableName="stock_item">
+                <where>product_id IN (
+                    '14ad5f44-bbcb-44e8-a9b1-372f67e9caa9',
+                    'a1e3f111-2222-4444-8888-abcdef000001'
+                    )</where>
+            </delete>
+        </rollback>
+    </changeSet>
+
+    <!-- 18: test data - price -->
+    <changeSet id="1754921718886-18" author="rostislavzuev">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <and>
+                <tableExists tableName="price"/>
+                <sqlCheck expectedResult="0">SELECT COUNT(*) FROM price</sqlCheck>
+            </and>
+        </preConditions>
+
+        <insert tableName="price">
+            <column name="id" value="9f1e8b6c-3d12-4a5b-9cde-0123456789ab"/>
+            <column name="price" valueNumeric="499.99"/>
+            <column name="date_from" valueDate="2024-01-01T00:00:00"/>
+            <column name="date_to" valueDate="2025-01-01T00:00:00"/>
+            <column name="product_id" value="14ad5f44-bbcb-44e8-a9b1-372f67e9caa9"/>
+        </insert>
+
+        <rollback>
+            <delete tableName="price">
+                <where>id = '9f1e8b6c-3d12-4a5b-9cde-0123456789ab'</where>
+            </delete>
+        </rollback>
+    </changeSet>
+
+    <!-- 19: test data - order_ + order_item -->
+    <changeSet id="1754921718886-19" author="rostislavzuev">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <and>
+                <tableExists tableName="order_"/>
+                <tableExists tableName="order_item"/>
+                <sqlCheck expectedResult="0">SELECT COUNT(*) FROM order_</sqlCheck>
+            </and>
+        </preConditions>
+
+        <insert tableName="order_">
+            <column name="id" value="3c2b1a00-1111-2222-3333-444455556666"/>
+            <column name="code" value="ORD-TEST-1"/>
+            <column name="cost" valueNumeric="499.99"/>
+        </insert>
+
+        <insert tableName="order_item">
+            <column name="id" value="5d6e7f88-9999-aaaa-bbbb-ccccddddeeee"/>
+            <column name="order_id" value="3c2b1a00-1111-2222-3333-444455556666"/>
+            <column name="product_id" value="14ad5f44-bbcb-44e8-a9b1-372f67e9caa9"/>
+            <column name="quantity" valueNumeric="1"/>
+        </insert>
+
+        <rollback>
+            <delete tableName="order_item">
+                <where>order_id = '3c2b1a00-1111-2222-3333-444455556666'</where>
+            </delete>
+            <delete tableName="order_">
+                <where>id = '3c2b1a00-1111-2222-3333-444455556666'</where>
+            </delete>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

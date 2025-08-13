@@ -7,19 +7,26 @@ import xyz.demorgan.productservice.store.entity.Warehouse;
 
 import java.util.UUID;
 
-public record StockItemFilter(UUID id, Product product, Warehouse warehouse, Long quantityGte, Long quantityLte) {
+public record StockItemFilter(UUID productId, UUID warehouseId, Product product, Warehouse warehouse, Long quantityGte, Long quantityLte) {
     public Specification<StockItem> toSpecification() {
-        return Specification.where(idSpec())
+        return Specification.where(productIdSpec())
+                .and(warehouseIdSpec())
                 .and(productSpec())
                 .and(warehouseSpec())
                 .and(quantityGteSpec())
                 .and(quantityLteSpec());
     }
 
-    private Specification<StockItem> idSpec() {
-        return ((root, query, cb) -> id != null
-                ? cb.equal(root.get("id"), id)
-                : null);
+    private Specification<StockItem> productIdSpec() {
+        return (root, query, cb) -> productId != null
+                ? cb.equal(root.get("id").get("productId"), productId)
+                : null;
+    }
+
+    private Specification<StockItem> warehouseIdSpec() {
+        return (root, query, cb) -> warehouseId != null
+                ? cb.equal(root.get("id").get("warehouseId"), warehouseId)
+                : null;
     }
 
     private Specification<StockItem> productSpec() {
