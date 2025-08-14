@@ -8,10 +8,9 @@
 
     <changeSet id="1754921718886-1" author="rostislavzuev">
         <preConditions onFail="MARK_RAN" onError="MARK_RAN">
-            <not>
-                <tableExists tableName="order_"/>
-            </not>
+            <tableExists tableName="order_"/>
         </preConditions>
+        <dropTable tableName="order_" cascadeConstraints="true"/>
 
         <createTable tableName="order_">
             <column name="id" type="UUID">
@@ -25,10 +24,9 @@
     <!-- 2: order_item table -->
     <changeSet id="1754921718886-2" author="rostislavzuev">
         <preConditions onFail="MARK_RAN" onError="MARK_RAN">
-            <not>
-                <tableExists tableName="order_item"/>
-            </not>
+            <tableExists tableName="order_item"/>
         </preConditions>
+        <dropTable tableName="order_item" cascadeConstraints="true"/>
 
         <createTable tableName="order_item">
             <column name="id" type="UUID">
@@ -49,10 +47,9 @@
     <!-- 3: price table -->
     <changeSet id="1754921718886-3" author="rostislavzuev">
         <preConditions onFail="MARK_RAN" onError="MARK_RAN">
-            <not>
-                <tableExists tableName="price"/>
-            </not>
+            <tableExists tableName="price"/>
         </preConditions>
+        <dropTable tableName="price" cascadeConstraints="true"/>
 
         <createTable tableName="price">
             <column name="id" type="UUID">
@@ -70,10 +67,9 @@
     <!-- 4: product table -->
     <changeSet id="1754921718886-4" author="rostislavzuev">
         <preConditions onFail="MARK_RAN" onError="MARK_RAN">
-            <not>
-                <tableExists tableName="product"/>
-            </not>
+            <tableExists tableName="product"/>
         </preConditions>
+        <dropTable tableName="product" cascadeConstraints="true"/>
 
         <createTable tableName="product">
             <column name="id" type="UUID">
@@ -95,10 +91,9 @@
     <!-- 5: product_photos table -->
     <changeSet id="1754921718886-5" author="rostislavzuev">
         <preConditions onFail="MARK_RAN" onError="MARK_RAN">
-            <not>
-                <tableExists tableName="product_photos"/>
-            </not>
+            <tableExists tableName="product_photos"/>
         </preConditions>
+        <dropTable tableName="product_photos" cascadeConstraints="true"/>
 
         <createTable tableName="product_photos">
             <column name="product_id" type="UUID">
@@ -111,10 +106,9 @@
     <!-- 6: stock_item table (composite PK) -->
     <changeSet id="1754921718886-6" author="rostislavzuev">
         <preConditions onFail="MARK_RAN" onError="MARK_RAN">
-            <not>
-                <tableExists tableName="stock_item"/>
-            </not>
+            <tableExists tableName="stock_item"/>
         </preConditions>
+        <dropTable tableName="stock_item" cascadeConstraints="true"/>
 
         <createTable tableName="stock_item">
             <column name="quantity" type="BIGINT"/>
@@ -130,10 +124,9 @@
     <!-- 7: warehouse table -->
     <changeSet id="1754921718886-7" author="rostislavzuev">
         <preConditions onFail="MARK_RAN" onError="MARK_RAN">
-            <not>
-                <tableExists tableName="warehouse"/>
-            </not>
+            <tableExists tableName="warehouse"/>
         </preConditions>
+        <dropTable tableName="warehouse" cascadeConstraints="true"/>
 
         <createTable tableName="warehouse">
             <column name="id" type="UUID">
