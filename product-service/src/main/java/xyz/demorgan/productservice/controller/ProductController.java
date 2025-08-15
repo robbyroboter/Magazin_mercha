@@ -5,6 +5,7 @@ import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PagedModel;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.validation.annotation.Validated;
@@ -63,6 +64,12 @@ public class ProductController {
     @PatchMapping
     public ResponseEntity<List<UUID>> patchMany(@RequestParam @NotEmpty List<UUID> ids, @RequestBody JsonNode patchNode) throws IOException {
         return ResponseEntity.ok(productService.patchMany(ids, patchNode));
+    }
+
+    @PatchMapping("/{id}/restore")
+    @ResponseStatus(HttpStatus.OK)
+    public ProductDto restoreProduct(@PathVariable UUID id) {
+        return productService.restore(id);
     }
 
     @DeleteMapping("/{id}")

@@ -125,4 +125,18 @@ public class ProductService {
         productRepository.save(product);
         return photoUrls;
     }
+
+    @Transactional
+    public ProductDto restore(UUID id) {
+        int updated = productRepository.restoreVisibleById(id);
+
+        if (updated == 0) {
+            throw new ResourceNotFoundException("Product", id);
+        }
+
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Product", id));
+
+        return productMapper.toProductDto(product);
+    }
 }

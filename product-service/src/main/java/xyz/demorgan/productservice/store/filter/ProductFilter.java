@@ -7,7 +7,7 @@ import xyz.demorgan.productservice.store.entity.Product;
 import java.util.List;
 import java.util.UUID;
 
-public record ProductFilter(UUID id, String categoryStarts, List<String> categories, Long code, String nameStarts, Double priceGte, Double priceLte, String photo,
+public record ProductFilter(UUID id, String categoryStarts, List<String> categories, Long code, String nameStarts, String nameContains, Double priceGte, Double priceLte, String photo,
                             String description) {
     public Specification<Product> toSpecification() {
         return Specification.where(idSpec())
@@ -15,6 +15,7 @@ public record ProductFilter(UUID id, String categoryStarts, List<String> categor
                 .and(categoriesSpec())
                 .and(codeSpec())
                 .and(nameStartsSpec())
+                .and(nameContainsSpec())
                 .and(priceGteSpec())
                 .and(priceLteSpec())
                 .and(photoSpec())
@@ -48,6 +49,12 @@ public record ProductFilter(UUID id, String categoryStarts, List<String> categor
     private Specification<Product> nameStartsSpec() {
         return ((root, query, cb) -> StringUtils.hasText(nameStarts)
                 ? cb.like(cb.lower(root.get("name")), nameStarts.toLowerCase() + "%")
+                : null);
+    }
+
+    private Specification<Product> nameContainsSpec() {
+        return ((root, query, cb) -> StringUtils.hasText(nameContains)
+                ? cb.like(cb.lower(root.get("name")), "%" + nameContains.toLowerCase() + "%")
                 : null);
     }
 
