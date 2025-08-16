@@ -17,4 +17,8 @@ public interface ProductRepository extends JpaRepository<Product, UUID>, JpaSpec
     @Modifying
     @Query(value = "UPDATE product SET visible = true WHERE id = :id", nativeQuery = true)
     int restoreVisibleById(@Param("id") UUID id);
+
+    @Modifying
+    @Query("UPDATE Product p SET p.totalQuantity = :quantity WHERE p.id = :productId")
+    void updateTotalQuantity(@Param("productId") UUID productId, @Param("quantity") Long quantity);
 }

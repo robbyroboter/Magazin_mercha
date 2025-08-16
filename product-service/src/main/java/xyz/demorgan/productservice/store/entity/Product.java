@@ -38,9 +38,11 @@ public class Product {
     @Column(name = "photo_url")
     private List<String> photo = new ArrayList<>();
 
-
     @Column(name = "description")
     private String description;
+
+    @Column(name = "total_quantity", nullable = false, columnDefinition = "bigint default 0")
+    private Long totalQuantity = 0L;
 
     @Column(name = "visible", nullable = false, columnDefinition = "boolean default true")
     private boolean visible = true;
