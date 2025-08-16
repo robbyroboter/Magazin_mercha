@@ -6,6 +6,11 @@
                       http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.31.xsd"
         objectQuotingStrategy="QUOTE_ONLY_RESERVED_WORDS">
     <changeSet id="1755269134580-1" author="rostislavzuev">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <not>
+                <tableExists tableName="role"/>
+            </not>
+        </preConditions>
         <createTable tableName="role">
             <column name="name" type="VARCHAR(100)">
                 <constraints nullable="false" primaryKey="true" primaryKeyName="pk_role"/>
@@ -13,6 +18,11 @@
         </createTable>
     </changeSet>
     <changeSet id="1755269134580-2" author="rostislavzuev">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <not>
+                <tableExists tableName="user_role"/>
+            </not>
+        </preConditions>
         <createTable tableName="user_role">
             <column name="role_id" type="VARCHAR(100)">
                 <constraints nullable="false" primaryKey="true" primaryKeyName="pk_user_role"/>
@@ -23,6 +33,11 @@
         </createTable>
     </changeSet>
     <changeSet id="1755269134580-3" author="rostislavzuev">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <not>
+                <tableExists tableName="users"/>
+            </not>
+        </preConditions>
         <createTable tableName="users">
             <column name="id" type="UUID">
                 <constraints nullable="false" primaryKey="true" primaryKeyName="pk_users"/>
