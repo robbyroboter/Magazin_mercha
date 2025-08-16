@@ -57,7 +57,7 @@ public class StockItemService {
                 .toList();
     }
 
-    public int getTotalCountByProductId(UUID productId) {
+    public Long getTotalCountByProductId(UUID productId) {
         return stockItemRepository.sumCountByProductId(productId);
     }
 

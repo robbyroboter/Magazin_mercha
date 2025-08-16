@@ -43,7 +43,7 @@ public class StockItemController {
     }
 
     @GetMapping("/total-count/{productId}")
-    public int getTotalCountByProductId(@PathVariable UUID productId) {
+    public Long getTotalCountByProductId(@PathVariable UUID productId) {
         return stockItemService.getTotalCountByProductId(productId);
     }
 
