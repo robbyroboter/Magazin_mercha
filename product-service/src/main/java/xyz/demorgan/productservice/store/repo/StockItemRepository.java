@@ -4,7 +4,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-import xyz.demorgan.productservice.store.entity.Order;
 import xyz.demorgan.productservice.store.entity.StockItem;
 import xyz.demorgan.productservice.store.entity.StockItemId;
 
