@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.UUID;
 
 public record ProductFilter(UUID id, String categoryStarts, List<String> categories, Long code, String nameStarts, String nameContains, Double priceGte, Double priceLte, String photo,
-                            String description) {
+                            String description, Boolean inStock) {
     public Specification<Product> toSpecification() {
         return Specification.where(idSpec())
                 .and(categoryStartsSpec())
@@ -19,7 +19,8 @@ public record ProductFilter(UUID id, String categoryStarts, List<String> categor
                 .and(priceGteSpec())
                 .and(priceLteSpec())
                 .and(photoSpec())
-                .and(descriptionSpec());
+                .and(descriptionSpec())
+                .and(inStockSpec());
     }
 
     private Specification<Product> idSpec() {
@@ -80,5 +81,11 @@ public record ProductFilter(UUID id, String categoryStarts, List<String> categor
         return ((root, query, cb) -> StringUtils.hasText(description)
                 ? cb.equal(root.get("description"), description)
                 : null);
+    }
+
+    private Specification<Product> inStockSpec() {
+        return (root, query, cb) -> inStock != null && inStock
+                ? cb.greaterThan(root.get("totalQuantity"), 0)
+                : null;
     }
 }
