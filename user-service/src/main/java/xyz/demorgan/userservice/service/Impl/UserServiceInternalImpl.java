@@ -1,12 +1,16 @@
 package xyz.demorgan.userservice.service.Impl;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import xyz.demorgan.userservice.service.UserServiceInternal;
 import xyz.demorgan.userservice.store.dto.*;
 import xyz.demorgan.userservice.store.entity.*;
+import xyz.demorgan.userservice.store.filter.UserFilter;
 import xyz.demorgan.userservice.store.mapper.UserMapper;
 import xyz.demorgan.userservice.store.repo.*;
 
@@ -23,6 +27,12 @@ public class UserServiceInternalImpl implements UserServiceInternal {
     private final RoleRepository roleRepository;
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
+
+    public Page<UserProfileDTO> getAll(UserFilter filter, Pageable pageable) {
+        Specification<User> spec = filter.toSpecification();
+        Page<User> products = userRepository.findAll(spec, pageable);
+        return products.map(userMapper::toProfileDTO);
+    }
 
     @Override
     public UserProfileDTO getUserProfile(UUID userId) {
