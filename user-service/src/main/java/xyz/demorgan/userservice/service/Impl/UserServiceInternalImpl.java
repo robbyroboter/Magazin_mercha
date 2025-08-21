@@ -7,6 +7,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import xyz.demorgan.userservice.exception.ResourceNotFoundException;
 import xyz.demorgan.userservice.service.UserServiceInternal;
 import xyz.demorgan.userservice.store.dto.*;
 import xyz.demorgan.userservice.store.entity.*;
@@ -14,6 +15,7 @@ import xyz.demorgan.userservice.store.filter.UserFilter;
 import xyz.demorgan.userservice.store.mapper.UserMapper;
 import xyz.demorgan.userservice.store.repo.*;
 
+import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Set;
 import java.util.UUID;
@@ -137,5 +139,10 @@ public class UserServiceInternalImpl implements UserServiceInternal {
                 .map(name -> roleRepository.findByName(name)
                         .orElseThrow(() -> new NoSuchElementException("Роли '" + roleNames + "' не найдены")))
                 .collect(Collectors.toSet());
+    }
+
+    @Transactional
+    public void deleteMany(List<UUID> ids) {
+        userRepository.deleteAllById(ids);
     }
 }
