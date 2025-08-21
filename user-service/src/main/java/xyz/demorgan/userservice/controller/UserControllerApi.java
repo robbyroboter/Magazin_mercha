@@ -21,7 +21,7 @@ public class UserControllerApi {
     private final UserServiceInternalImpl userService;
     private final UserRepository userRepository;
 
-    @GetMapping()
+    @GetMapping("/my")
     public ResponseEntity<UserProfileDTO> getUserProfile(Authentication authentication) {
         UUID userId = userRepository.findByUsername(authentication.getName())
                 .orElseThrow(() -> new NoSuchElementException("Пользователь не найден")).getId();
