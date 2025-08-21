@@ -1,6 +1,7 @@
 package xyz.demorgan.userservice.controller;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotEmpty;
 import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
@@ -15,6 +16,7 @@ import xyz.demorgan.userservice.store.dto.*;
 import xyz.demorgan.userservice.store.filter.UserFilter;
 import xyz.demorgan.userservice.store.repo.UserRepository;
 
+import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.UUID;
 
@@ -92,6 +94,12 @@ public class UserControllerApi {
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deleteUser(@PathVariable UUID userId) {
         userService.deleteUser(userId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping
+    public ResponseEntity<Void> deleteMany(@RequestParam @NotEmpty List<UUID> ids) {
+        userService.deleteMany(ids);
         return ResponseEntity.noContent().build();
     }
 }
