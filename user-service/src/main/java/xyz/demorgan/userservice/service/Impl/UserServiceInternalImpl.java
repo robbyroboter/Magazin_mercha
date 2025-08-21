@@ -7,7 +7,6 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import xyz.demorgan.userservice.exception.ResourceNotFoundException;
 import xyz.demorgan.userservice.service.UserServiceInternal;
 import xyz.demorgan.userservice.store.dto.*;
 import xyz.demorgan.userservice.store.entity.*;
