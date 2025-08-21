@@ -29,7 +29,7 @@ public class UserControllerApi {
         return ResponseEntity.ok(userService.getUserProfile(userId));
     }
 
-    @GetMapping("{userId}")
+    @GetMapping("/{userId}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<UserProfileDTO> getUserProfile(@PathVariable UUID userId) {
         return ResponseEntity.ok(userService.getUserProfile(userId));
