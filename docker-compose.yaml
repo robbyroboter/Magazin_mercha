@@ -147,6 +147,28 @@ services:
     labels:
       amplicode.image: springboot
 
+  ozon-parser:
+    image: ozon-parser:latest
+    build:
+      context: .
+      dockerfile: ozon-parser/Dockerfile
+    restart: unless-stopped
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      KAFKA_CONSUMER_TOPIC: parsing-topic
+      KAFKA_PRODUCER_TOPIC: parsing-results-topic
+      SEARCH_QUERY: ${PARSER_SEARCH_QUERY:-гачи}
+      PRODUCTS_COUNT: ${PARSER_PRODUCTS_COUNT:-3}
+    volumes:
+      - parser_data:/data
+    depends_on:
+      - kafka
+    healthcheck:
+      test: [ "CMD", "python", "-c", "import kafka; print('Kafka available')" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
   user-service:
     image: user-service:latest
     build:
@@ -261,3 +283,4 @@ volumes:
   kafka_data:
   postgres_data:
   minio_data:
+  parser_data:

@@ -8,10 +8,10 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 @Getter
 public class KafkaConfig {
-    public final static String RECEIPT_TOPIC = "receipt-topic";
+    public final static String PARSING_TOPIC = "parsing-topic";
 
     @Bean
-    public NewTopic receiptTopic() {
-        return new NewTopic(RECEIPT_TOPIC, 1, (short) 1);
+    public NewTopic parsingTopic() {
+        return new NewTopic(PARSING_TOPIC, 1, (short) 1);
     }
 }
