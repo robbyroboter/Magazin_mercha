@@ -98,6 +98,7 @@ public class UserControllerApi {
     }
 
     @DeleteMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deleteMany(@RequestParam @NotEmpty List<UUID> ids) {
         userService.deleteMany(ids);
         return ResponseEntity.noContent().build();
