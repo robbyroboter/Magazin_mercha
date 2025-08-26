@@ -14,10 +14,7 @@ import xyz.demorgan.userservice.store.filter.UserFilter;
 import xyz.demorgan.userservice.store.mapper.UserMapper;
 import xyz.demorgan.userservice.store.repo.*;
 
-import java.util.List;
-import java.util.NoSuchElementException;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -126,22 +123,20 @@ public class UserServiceInternalImpl implements UserServiceInternal {
         userRepository.deleteById(userId);
     }
 
+    @Transactional
+    public void deleteMany(List<UUID> ids) {
+        userRepository.deleteAllById(ids);
+    }
 
     private User getUserById(UUID id) {
         return userRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Пользователь не найден"));
     }
 
-
     private Set<Role> resolveRoles(Set<String> roleNames) {
         return roleNames.stream()
                 .map(name -> roleRepository.findByName(name)
                         .orElseThrow(() -> new NoSuchElementException("Роли '" + roleNames + "' не найдены")))
                 .collect(Collectors.toSet());
-    }
-
-    @Transactional
-    public void deleteMany(List<UUID> ids) {
-        userRepository.deleteAllById(ids);
     }
 }

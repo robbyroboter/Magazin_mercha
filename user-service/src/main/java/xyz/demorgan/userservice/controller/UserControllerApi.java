@@ -11,7 +11,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
-import xyz.demorgan.userservice.service.Impl.UserServiceInternalImpl;
+import xyz.demorgan.userservice.service.UserServiceInternal;
+import xyz.demorgan.userservice.service.ResetPass;
 import xyz.demorgan.userservice.store.dto.*;
 import xyz.demorgan.userservice.store.filter.UserFilter;
 import xyz.demorgan.userservice.store.repo.UserRepository;
@@ -25,7 +26,8 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class UserControllerApi {
 
-    private final UserServiceInternalImpl userService;
+    private final UserServiceInternal userService;
+    private final ResetPass resetService;
     private final UserRepository userRepository;
 
     @GetMapping
@@ -78,9 +80,8 @@ public class UserControllerApi {
 
     @PatchMapping("/pass/{userId}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<UserToJWTDTO> updatePassword(@PathVariable UUID userId,
-                                                       @RequestBody @Valid UserPasswordUpdateDTO dto) {
-        return ResponseEntity.ok(userService.updatePassword(userId, dto));
+    public ResponseEntity<UserToJWTDTO> updatePassword(@PathVariable UUID userId) {
+        return ResponseEntity.ok(resetService.updatePassword(userId));
     }
 
     @PatchMapping("/update-role/{userId}")
