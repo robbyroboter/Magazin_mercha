@@ -22,7 +22,7 @@ import java.util.*;
 @Service
 @RequiredArgsConstructor
 @Slf4j
-public class ResetPassImpl implements ResetPass {
+public class ResetPassUserServiceImpl implements ResetPassUserService {
 
     private final UserRepository userRepository;
     private final UserMapper userMapper;

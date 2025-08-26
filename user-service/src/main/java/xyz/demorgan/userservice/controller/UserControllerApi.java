@@ -12,7 +12,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import xyz.demorgan.userservice.service.UserServiceApi;
-import xyz.demorgan.userservice.service.ResetPass;
+import xyz.demorgan.userservice.service.ResetPassUserService;
 import xyz.demorgan.userservice.store.dto.*;
 import xyz.demorgan.userservice.store.filter.UserFilter;
 import xyz.demorgan.userservice.store.repo.UserRepository;
@@ -27,7 +27,7 @@ import java.util.UUID;
 public class UserControllerApi {
 
     private final UserServiceApi userServiceApi;
-    private final ResetPass resetService;
+    private final ResetPassUserService resetPassUserService;
     private final UserRepository userRepository;
 
     @GetMapping
@@ -81,7 +81,7 @@ public class UserControllerApi {
     @PatchMapping("/pass/{userId}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<UserToJWTDTO> updatePassword(@PathVariable UUID userId) {
-        return ResponseEntity.ok(resetService.updatePassword(userId));
+        return ResponseEntity.ok(resetPassUserService.updatePassword(userId));
     }
 
     @PatchMapping("/update-role/{userId}")
