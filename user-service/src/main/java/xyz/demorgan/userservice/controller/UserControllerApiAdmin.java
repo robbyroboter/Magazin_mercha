@@ -26,7 +26,6 @@ public class UserControllerApiAdmin {
 
     private final UserServiceApi userServiceApi;
     private final UserServiceApiResetPass userServiceApiResetPass;
-    private final UserRepository userRepository;
 
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")
