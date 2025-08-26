@@ -90,9 +90,11 @@ public class UserControllerApi {
         return ResponseEntity.ok(userService.updateUserSecurity(userId, dto));
     }
 
-    @DeleteMapping("/{userId}")
-    @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<Void> deleteUser(@PathVariable UUID userId) {
+    @DeleteMapping()
+    public ResponseEntity<Void> deleteUser(Authentication authentication) {
+        UUID userId = userRepository.findByUsername(authentication.getName())
+                .orElseThrow(() -> new NoSuchElementException("Пользователь не найден")).getId();
+
         userService.deleteUser(userId);
         return ResponseEntity.noContent().build();
     }
