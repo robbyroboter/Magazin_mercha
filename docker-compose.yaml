@@ -163,6 +163,8 @@ services:
       DB_NAME: ${USER_DB_NAME}
       DB_USER: ${USER_DB_USER}
       DB_PASSWORD: ${USER_DB_PASSWORD}
+      USER_MAIL_HOST: ${USER_MAIL_HOST}
+      USER_MAIL_PORT: ${USER_MAIL_PORT}
     ports:
       - "${USER_SERVICE_PORT}:${USER_SERVICE_PORT}"
     healthcheck:

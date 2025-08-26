@@ -1,16 +1,16 @@
 package xyz.demorgan.userservice.store.dto;
 
-import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 import java.util.Optional;
 
 
 public record UserPasswordUpdateDTO (
 
-        @NotBlank
+        @NotNull
         Optional<String> oldPassword,
 
-        @NotBlank
+        @NotNull
         Optional<String> newPassword
 
 ) {}
