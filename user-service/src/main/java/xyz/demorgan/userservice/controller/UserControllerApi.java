@@ -51,7 +51,7 @@ public class UserControllerApi {
         return ResponseEntity.ok(userServiceApi.getUserProfile(userId));
     }
 
-    @PatchMapping()
+    @PatchMapping("/my")
     public ResponseEntity<UserToJWTDTO> updateProfile(
             Authentication authentication,
             @RequestBody @Valid UserUpdateDPO dto) {
@@ -68,7 +68,7 @@ public class UserControllerApi {
         return ResponseEntity.ok(userServiceApi.updateUserProfile(userId, dto));
     }
 
-    @PatchMapping("/pass")
+    @PatchMapping("/pass/my")
     public ResponseEntity<UserToJWTDTO> updatePassword(
             Authentication authentication,
             @RequestBody @Valid UserPasswordUpdateDTO dto) {
@@ -91,7 +91,7 @@ public class UserControllerApi {
         return ResponseEntity.ok(userServiceApi.updateUserSecurity(userId, dto));
     }
 
-    @DeleteMapping()
+    @DeleteMapping("/my")
     public ResponseEntity<Void> deleteUser(Authentication authentication) {
         UUID userId = userRepository.findByUsername(authentication.getName())
                 .orElseThrow(() -> new NoSuchElementException("Пользователь не найден")).getId();
