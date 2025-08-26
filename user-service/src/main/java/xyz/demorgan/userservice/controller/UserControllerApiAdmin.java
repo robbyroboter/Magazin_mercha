@@ -50,7 +50,7 @@ public class UserControllerApiAdmin {
 
     @PatchMapping("/pass/{userId}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<UserToJWTDTO> updatePassword(@PathVariable UUID userId) {
+    public ResponseEntity<UserProfileDTO> updatePassword(@PathVariable UUID userId) {
         return ResponseEntity.ok(userServiceApiResetPass.updatePassword(userId));
     }
 

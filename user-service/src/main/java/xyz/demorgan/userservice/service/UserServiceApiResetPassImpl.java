@@ -35,7 +35,7 @@ public class UserServiceApiResetPassImpl implements UserServiceApiResetPass {
     private String fromEmail;
 
     @Transactional
-    public UserToJWTDTO updatePassword(UUID userId) {
+    public UserProfileDTO updatePassword(UUID userId) {
         User user = getUserById(userId);
         String pass = generateRandomPassword();
 
@@ -46,7 +46,7 @@ public class UserServiceApiResetPassImpl implements UserServiceApiResetPass {
         updatedUser = userRepository.save(updatedUser);
         sendPasswordResetEmail(user.getEmail(), pass);
 
-        return userMapper.toJWTDTO(updatedUser);
+        return userMapper.toProfileDTO(updatedUser);
     }
 
     private String generateRandomPassword() {

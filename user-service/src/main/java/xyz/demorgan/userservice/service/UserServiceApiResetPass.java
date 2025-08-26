@@ -1,9 +1,9 @@
 package xyz.demorgan.userservice.service;
 
-import xyz.demorgan.userservice.store.dto.UserToJWTDTO;
+import xyz.demorgan.userservice.store.dto.UserProfileDTO;
 
 import java.util.UUID;
 
 public interface UserServiceApiResetPass {
-    UserToJWTDTO updatePassword(UUID userId);
+    UserProfileDTO updatePassword(UUID userId);
 }
