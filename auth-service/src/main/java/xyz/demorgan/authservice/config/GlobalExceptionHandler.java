@@ -65,6 +65,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ErrorResponse> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
         log.warn("Type mismatch: {}", ex.getMessage());
+        assert ex.getRequiredType() != null;
         String message = String.format("Invalid value '%s' for parameter '%s'. Expected type: %s",
                 ex.getValue(), ex.getName(), ex.getRequiredType().getSimpleName());
         ErrorResponse error = new ErrorResponse(HttpStatus.BAD_REQUEST.value(), message);
@@ -149,7 +150,7 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(error, new HttpHeaders(), HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
-    public static record ErrorResponse(int status, String message) {}
+    public record ErrorResponse(int status, String message) {}
 
-    public static record ValidationErrorResponse(int status, String message, Map<String, String> errors) {}
+    public record ValidationErrorResponse(int status, String message, Map<String, String> errors) {}
 }
