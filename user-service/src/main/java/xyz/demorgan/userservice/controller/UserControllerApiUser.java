@@ -45,6 +45,7 @@ public class UserControllerApiUser {
         UUID userId = userRepository.findByUsername(authentication.getName())
                 .orElseThrow(() -> new NoSuchElementException("Пользователь не найден")).getId();
 
+        userServiceApi.updatePassword(userId, dto);
         return ResponseEntity.noContent().build();
     }
 
