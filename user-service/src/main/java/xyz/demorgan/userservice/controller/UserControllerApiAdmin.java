@@ -9,7 +9,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PagedModel;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import xyz.demorgan.userservice.service.UserServiceApi;
 import xyz.demorgan.userservice.service.ResetPassUserService;
@@ -18,13 +17,12 @@ import xyz.demorgan.userservice.store.filter.UserFilter;
 import xyz.demorgan.userservice.store.repo.UserRepository;
 
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/users")
+@RequestMapping("/admin")
 @RequiredArgsConstructor
-public class UserControllerApi {
+public class UserControllerApiAdmin {
 
     private final UserServiceApi userServiceApi;
     private final ResetPassUserService resetPassUserService;
@@ -37,28 +35,10 @@ public class UserControllerApi {
         return ResponseEntity.ok(new PagedModel<>(UserProfileDTOs));
     }
 
-    @GetMapping("/my")
-    public ResponseEntity<UserProfileDTO> getUserProfile(Authentication authentication) {
-        UUID userId = userRepository.findByUsername(authentication.getName())
-                .orElseThrow(() -> new NoSuchElementException("Пользователь не найден")).getId();
-
-        return ResponseEntity.ok(userServiceApi.getUserProfile(userId));
-    }
-
     @GetMapping("/{userId}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<UserProfileDTO> getUserProfile(@PathVariable UUID userId) {
         return ResponseEntity.ok(userServiceApi.getUserProfile(userId));
-    }
-
-    @PatchMapping("/my")
-    public ResponseEntity<UserProfileDTO> updateProfile(
-            Authentication authentication,
-            @RequestBody @Valid UserUpdateDPO dto) {
-        UUID userId = userRepository.findByUsername(authentication.getName())
-                .orElseThrow(() -> new NoSuchElementException("Пользователь не найден")).getId();
-
-        return ResponseEntity.ok(userServiceApi.updateUserProfile(userId, dto));
     }
 
     @PatchMapping("/{userId}")
@@ -66,16 +46,6 @@ public class UserControllerApi {
     public ResponseEntity<UserProfileDTO> updateProfile(@PathVariable UUID userId,
                                                       @RequestBody @Valid UserUpdateDPO dto) {
         return ResponseEntity.ok(userServiceApi.updateUserProfile(userId, dto));
-    }
-
-    @PatchMapping("/pass/my")
-    public ResponseEntity<Void> updatePassword(
-            Authentication authentication,
-            @RequestBody @Valid UserPasswordUpdateDTO dto) {
-        UUID userId = userRepository.findByUsername(authentication.getName())
-                .orElseThrow(() -> new NoSuchElementException("Пользователь не найден")).getId();
-
-        return ResponseEntity.noContent().build();
     }
 
     @PatchMapping("/pass/{userId}")
@@ -89,15 +59,6 @@ public class UserControllerApi {
     public ResponseEntity<UserProfileDTO> updateUserSecurity(@PathVariable UUID userId,
             @RequestBody @Valid UserSecurityUpdateDTO dto) {
         return ResponseEntity.ok(userServiceApi.updateUserSecurity(userId, dto));
-    }
-
-    @DeleteMapping("/my")
-    public ResponseEntity<Void> deleteUser(Authentication authentication) {
-        UUID userId = userRepository.findByUsername(authentication.getName())
-                .orElseThrow(() -> new NoSuchElementException("Пользователь не найден")).getId();
-
-        userServiceApi.deleteUser(userId);
-        return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping
