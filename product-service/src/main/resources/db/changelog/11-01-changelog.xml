@@ -8,7 +8,9 @@
 
     <changeSet id="1754921718886-1" author="rostislavzuev">
         <preConditions onFail="MARK_RAN" onError="MARK_RAN">
-            <tableExists tableName="order_"/>
+            <not>
+                <tableExists tableName="order_"/>
+            </not>
         </preConditions>
         <dropTable tableName="order_" cascadeConstraints="true"/>
 
@@ -24,7 +26,9 @@
     <!-- 2: order_item table -->
     <changeSet id="1754921718886-2" author="rostislavzuev">
         <preConditions onFail="MARK_RAN" onError="MARK_RAN">
-            <tableExists tableName="order_item"/>
+            <not>
+                <tableExists tableName="order_item"/>
+            </not>
         </preConditions>
         <dropTable tableName="order_item" cascadeConstraints="true"/>
 
@@ -47,7 +51,9 @@
     <!-- 3: price table -->
     <changeSet id="1754921718886-3" author="rostislavzuev">
         <preConditions onFail="MARK_RAN" onError="MARK_RAN">
-            <tableExists tableName="price"/>
+            <not>
+                <tableExists tableName="price"/>
+            </not>
         </preConditions>
         <dropTable tableName="price" cascadeConstraints="true"/>
 
@@ -67,7 +73,9 @@
     <!-- 4: product table -->
     <changeSet id="1754921718886-4" author="rostislavzuev">
         <preConditions onFail="MARK_RAN" onError="MARK_RAN">
-            <tableExists tableName="product"/>
+            <not>
+                <tableExists tableName="product"/>
+            </not>
         </preConditions>
         <dropTable tableName="product" cascadeConstraints="true"/>
 
@@ -91,7 +99,9 @@
     <!-- 5: product_photos table -->
     <changeSet id="1754921718886-5" author="rostislavzuev">
         <preConditions onFail="MARK_RAN" onError="MARK_RAN">
-            <tableExists tableName="product_photos"/>
+            <not>
+                <tableExists tableName="product_photos"/>
+            </not>
         </preConditions>
         <dropTable tableName="product_photos" cascadeConstraints="true"/>
 
@@ -106,7 +116,9 @@
     <!-- 6: stock_item table (composite PK) -->
     <changeSet id="1754921718886-6" author="rostislavzuev">
         <preConditions onFail="MARK_RAN" onError="MARK_RAN">
-            <tableExists tableName="stock_item"/>
+            <not>
+                <tableExists tableName="stock_item"/>
+            </not>
         </preConditions>
         <dropTable tableName="stock_item" cascadeConstraints="true"/>
 
@@ -124,7 +136,9 @@
     <!-- 7: warehouse table -->
     <changeSet id="1754921718886-7" author="rostislavzuev">
         <preConditions onFail="MARK_RAN" onError="MARK_RAN">
-            <tableExists tableName="warehouse"/>
+            <not>
+                <tableExists tableName="warehouse"/>
+            </not>
         </preConditions>
         <dropTable tableName="warehouse" cascadeConstraints="true"/>
 
