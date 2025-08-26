@@ -52,7 +52,7 @@ public class UserControllerApi {
     }
 
     @PatchMapping("/my")
-    public ResponseEntity<UserToJWTDTO> updateProfile(
+    public ResponseEntity<UserProfileDTO> updateProfile(
             Authentication authentication,
             @RequestBody @Valid UserUpdateDPO dto) {
         UUID userId = userRepository.findByUsername(authentication.getName())
@@ -63,19 +63,19 @@ public class UserControllerApi {
 
     @PatchMapping("/{userId}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<UserToJWTDTO> updateProfile(@PathVariable UUID userId,
+    public ResponseEntity<UserProfileDTO> updateProfile(@PathVariable UUID userId,
                                                       @RequestBody @Valid UserUpdateDPO dto) {
         return ResponseEntity.ok(userServiceApi.updateUserProfile(userId, dto));
     }
 
     @PatchMapping("/pass/my")
-    public ResponseEntity<UserToJWTDTO> updatePassword(
+    public ResponseEntity<Void> updatePassword(
             Authentication authentication,
             @RequestBody @Valid UserPasswordUpdateDTO dto) {
         UUID userId = userRepository.findByUsername(authentication.getName())
                 .orElseThrow(() -> new NoSuchElementException("Пользователь не найден")).getId();
 
-        return ResponseEntity.ok(userServiceApi.updatePassword(userId, dto));
+        return ResponseEntity.noContent().build();
     }
 
     @PatchMapping("/pass/{userId}")
@@ -86,7 +86,7 @@ public class UserControllerApi {
 
     @PatchMapping("/update-role/{userId}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<UserToJWTDTO> updateUserSecurity(@PathVariable UUID userId,
+    public ResponseEntity<UserProfileDTO> updateUserSecurity(@PathVariable UUID userId,
             @RequestBody @Valid UserSecurityUpdateDTO dto) {
         return ResponseEntity.ok(userServiceApi.updateUserSecurity(userId, dto));
     }

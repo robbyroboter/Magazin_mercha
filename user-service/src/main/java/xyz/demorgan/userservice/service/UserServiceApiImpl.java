@@ -37,7 +37,7 @@ public class UserServiceApiImpl implements UserServiceApi {
     }
 
     @Transactional
-    public UserToJWTDTO updateUserProfile(UUID userId, UserUpdateDPO dto) {
+    public UserProfileDTO updateUserProfile(UUID userId, UserUpdateDPO dto) {
         User user = userServiceTool.getUserById(userId);
 
         User.UserBuilder builder = user.toBuilder();
@@ -52,11 +52,11 @@ public class UserServiceApiImpl implements UserServiceApi {
         dto.phone().ifPresent(builder::phone);
 
         User updatedUser = userRepository.save(builder.build());
-        return userMapper.toJWTDTO(updatedUser);
+        return userMapper.toProfileDTO(updatedUser);
     }
 
     @Transactional
-    public UserToJWTDTO updatePassword(UUID userId, UserPasswordUpdateDTO dto) {
+    public void updatePassword(UUID userId, UserPasswordUpdateDTO dto) {
         User user = userServiceTool.getUserById(userId);
 
         if (dto.oldPassword().isEmpty() || !passwordEncoder.matches(dto.oldPassword().get(), user.getPassword())) {
@@ -68,13 +68,11 @@ public class UserServiceApiImpl implements UserServiceApi {
                         .orElseThrow(() -> new IllegalArgumentException("Не получен пароль"))))
                 .build();
 
-        updatedUser = userRepository.save(updatedUser);
-
-        return userMapper.toJWTDTO(updatedUser);
+        userRepository.save(updatedUser);
     }
 
     @Transactional
-    public UserToJWTDTO updateUserSecurity(UUID userId, UserSecurityUpdateDTO dto) {
+    public UserProfileDTO updateUserSecurity(UUID userId, UserSecurityUpdateDTO dto) {
         User user = userServiceTool.getUserById(userId);
 
         User updatedUser = user.toBuilder()
@@ -84,7 +82,7 @@ public class UserServiceApiImpl implements UserServiceApi {
                 .build();
 
         updatedUser = userRepository.save(updatedUser);
-        return userMapper.toJWTDTO(updatedUser);
+        return userMapper.toProfileDTO(updatedUser);
     }
 
     @Transactional

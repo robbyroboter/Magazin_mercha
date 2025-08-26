@@ -13,9 +13,9 @@ public interface UserServiceApi {
     Page<UserProfileDTO> getAll(UserFilter filter, Pageable pageable);
     UserProfileDTO getUserProfile(UUID userId);
 
-    UserToJWTDTO updateUserProfile(UUID userId, UserUpdateDPO dto);
-    UserToJWTDTO updatePassword(UUID userId, UserPasswordUpdateDTO dto);
-    UserToJWTDTO updateUserSecurity(UUID userId, UserSecurityUpdateDTO dto);
+    UserProfileDTO updateUserProfile(UUID userId, UserUpdateDPO dto);
+    void updatePassword(UUID userId, UserPasswordUpdateDTO dto);
+    UserProfileDTO updateUserSecurity(UUID userId, UserSecurityUpdateDTO dto);
     void deleteUser(UUID userId);
     void deleteMany(List<UUID> ids);
 }
