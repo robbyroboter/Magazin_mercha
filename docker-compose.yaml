@@ -90,6 +90,7 @@ services:
       PAYMENT_SERVICE_PORT: ${PAYMENT_SERVICE_PORT}
       PAYMENT_MAIL_HOST: ${PAYMENT_MAIL_HOST}
       PAYMENT_MAIL_PORT: ${PAYMENT_MAIL_PORT}
+      PAYMENT_MAIL_FROM: ${PAYMENT_MAIL_FROM}
       PAYMENT_KAFKA_BOOTSTRAP: ${PAYMENT_KAFKA_BOOTSTRAP}
       DB_HOST: ${PAYMENT_DB_HOST}
       DB_PORT: ${PAYMENT_DB_PORT}
@@ -231,8 +232,10 @@ services:
       - "1080:1080"  # Веб-интерфейс
       - "1025:1025"  # SMTP-сервер
     environment:
-      - MAILDEV_INCOMING_USER=maildev
-      - MAILDEV_INCOMING_PASS=maildev
+#      - MAILDEV_INCOMING_USER=maildev
+#      - MAILDEV_INCOMING_PASS=maildev
+      - MAILDEV_WEB_HOST=0.0.0.0
+      - MAILDEV_SMTP_HOST=0.0.0.0
     healthcheck:
       test: wget --no-verbose --tries=1 --spider http://localhost:1080 || exit 1
       interval: 30s

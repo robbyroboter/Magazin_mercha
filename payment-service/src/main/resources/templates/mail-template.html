@@ -30,6 +30,10 @@
     <p><strong>Номер заказа:</strong> <span th:text="${orderId}">[Номер заказа]</span></p>
     <p><strong>Номер чека:</strong> <span th:text="${receiptId}">[Номер чека]</span></p>
     <p>Это письмо было отправлено на адрес: <span th:text="${customerEmail}">[Email клиента]</span>.</p>
+    <p th:if="${customerPhone != null}">
+        <strong>Телефон:</strong> <span th:text="${customerPhone}">[Телефон]</span>
+    </p>
+    <p><strong>Адрес доставки:</strong> <span th:text="${deliveryAddress}">[Адрес]</span></p>
 
     <p>Если у вас есть какие-либо вопросы, пожалуйста, свяжитесь с нашей службой поддержки.</p>
 

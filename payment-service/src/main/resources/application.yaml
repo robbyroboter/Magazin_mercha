@@ -19,6 +19,7 @@ spring:
   mail:
     host: ${PAYMENT_MAIL_HOST}
     port: ${PAYMENT_MAIL_PORT}
+    from: ${PAYMENT_MAIL_FROM}
     properties:
       mail:
         smtp:
