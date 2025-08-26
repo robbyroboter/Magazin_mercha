@@ -11,7 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
-import xyz.demorgan.userservice.service.UserServiceInternal;
+import xyz.demorgan.userservice.service.UserServiceApi;
 import xyz.demorgan.userservice.service.ResetPass;
 import xyz.demorgan.userservice.store.dto.*;
 import xyz.demorgan.userservice.store.filter.UserFilter;
@@ -26,14 +26,14 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class UserControllerApi {
 
-    private final UserServiceInternal userService;
+    private final UserServiceApi userServiceApi;
     private final ResetPass resetService;
     private final UserRepository userRepository;
 
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<PagedModel<UserProfileDTO>> getAll(@ParameterObject @ModelAttribute UserFilter filter, @ParameterObject Pageable pageable) {
-        Page<UserProfileDTO> UserProfileDTOs = userService.getAll(filter, pageable);
+        Page<UserProfileDTO> UserProfileDTOs = userServiceApi.getAll(filter, pageable);
         return ResponseEntity.ok(new PagedModel<>(UserProfileDTOs));
     }
 
@@ -42,13 +42,13 @@ public class UserControllerApi {
         UUID userId = userRepository.findByUsername(authentication.getName())
                 .orElseThrow(() -> new NoSuchElementException("Пользователь не найден")).getId();
 
-        return ResponseEntity.ok(userService.getUserProfile(userId));
+        return ResponseEntity.ok(userServiceApi.getUserProfile(userId));
     }
 
     @GetMapping("/{userId}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<UserProfileDTO> getUserProfile(@PathVariable UUID userId) {
-        return ResponseEntity.ok(userService.getUserProfile(userId));
+        return ResponseEntity.ok(userServiceApi.getUserProfile(userId));
     }
 
     @PatchMapping()
@@ -58,14 +58,14 @@ public class UserControllerApi {
         UUID userId = userRepository.findByUsername(authentication.getName())
                 .orElseThrow(() -> new NoSuchElementException("Пользователь не найден")).getId();
 
-        return ResponseEntity.ok(userService.updateUserProfile(userId, dto));
+        return ResponseEntity.ok(userServiceApi.updateUserProfile(userId, dto));
     }
 
     @PatchMapping("/{userId}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<UserToJWTDTO> updateProfile(@PathVariable UUID userId,
                                                       @RequestBody @Valid UserUpdateDPO dto) {
-        return ResponseEntity.ok(userService.updateUserProfile(userId, dto));
+        return ResponseEntity.ok(userServiceApi.updateUserProfile(userId, dto));
     }
 
     @PatchMapping("/pass")
@@ -75,7 +75,7 @@ public class UserControllerApi {
         UUID userId = userRepository.findByUsername(authentication.getName())
                 .orElseThrow(() -> new NoSuchElementException("Пользователь не найден")).getId();
 
-        return ResponseEntity.ok(userService.updatePassword(userId, dto));
+        return ResponseEntity.ok(userServiceApi.updatePassword(userId, dto));
     }
 
     @PatchMapping("/pass/{userId}")
@@ -88,7 +88,7 @@ public class UserControllerApi {
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<UserToJWTDTO> updateUserSecurity(@PathVariable UUID userId,
             @RequestBody @Valid UserSecurityUpdateDTO dto) {
-        return ResponseEntity.ok(userService.updateUserSecurity(userId, dto));
+        return ResponseEntity.ok(userServiceApi.updateUserSecurity(userId, dto));
     }
 
     @DeleteMapping()
@@ -96,14 +96,14 @@ public class UserControllerApi {
         UUID userId = userRepository.findByUsername(authentication.getName())
                 .orElseThrow(() -> new NoSuchElementException("Пользователь не найден")).getId();
 
-        userService.deleteUser(userId);
+        userServiceApi.deleteUser(userId);
         return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deleteMany(@RequestParam @NotEmpty List<UUID> ids) {
-        userService.deleteMany(ids);
+        userServiceApi.deleteMany(ids);
         return ResponseEntity.noContent().build();
     }
 }

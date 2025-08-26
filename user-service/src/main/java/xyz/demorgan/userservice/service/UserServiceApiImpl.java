@@ -1,4 +1,4 @@
-package xyz.demorgan.userservice.service.Impl;
+package xyz.demorgan.userservice.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -7,7 +7,6 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import xyz.demorgan.userservice.service.UserServiceInternal;
 import xyz.demorgan.userservice.store.dto.*;
 import xyz.demorgan.userservice.store.entity.*;
 import xyz.demorgan.userservice.store.filter.UserFilter;
@@ -15,16 +14,15 @@ import xyz.demorgan.userservice.store.mapper.UserMapper;
 import xyz.demorgan.userservice.store.repo.*;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class UserServiceInternalImpl implements UserServiceInternal {
+public class UserServiceApiImpl implements UserServiceApi {
 
     private final UserRepository userRepository;
-    private final RoleRepository roleRepository;
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
+    private final UserServiceTool userServiceTool;
 
     public Page<UserProfileDTO> getAll(UserFilter filter, Pageable pageable) {
         Specification<User> spec = filter.toSpecification();
@@ -34,39 +32,13 @@ public class UserServiceInternalImpl implements UserServiceInternal {
 
     @Override
     public UserProfileDTO getUserProfile(UUID userId) {
-        User user = getUserById(userId);
+        User user = userServiceTool.getUserById(userId);
         return userMapper.toProfileDTO(user);
     }
 
     @Transactional
-    public UserToJWTDTO createUser(UserCreateDTO dto) {
-
-        if (userRepository.existsByUsername(dto.getUsername())) {
-            throw new IllegalArgumentException("Имя пользователя уже занято");
-        }
-        if (userRepository.existsByEmail(dto.getEmail())) {
-            throw new IllegalArgumentException("Email уже зарегистрирован");
-        }
-
-        User user = userMapper.toEntityFromCreateDTO(dto)
-                .toBuilder()
-                .roles(resolveRoles(dto.getRoleNames()))
-                .build();
-
-        return userMapper.toJWTDTO(userRepository.save(user));
-    }
-
-    @Transactional(readOnly = true)
-    public UserToJWTDTO authenticateUser(UserAuthDTO dto) {
-        User user = userRepository.findByUsername(dto.getUsername())
-                .filter(u -> passwordEncoder.matches(dto.getPassword(), u.getPassword()))
-                .orElseThrow(() -> new NoSuchElementException("Неверный логин или пароль"));
-        return userMapper.toJWTDTO(user);
-    }
-
-    @Transactional
     public UserToJWTDTO updateUserProfile(UUID userId, UserUpdateDPO dto) {
-        User user = getUserById(userId);
+        User user = userServiceTool.getUserById(userId);
 
         User.UserBuilder builder = user.toBuilder();
         dto.username().ifPresent(builder::username);
@@ -85,7 +57,7 @@ public class UserServiceInternalImpl implements UserServiceInternal {
 
     @Transactional
     public UserToJWTDTO updatePassword(UUID userId, UserPasswordUpdateDTO dto) {
-        User user = getUserById(userId);
+        User user = userServiceTool.getUserById(userId);
 
         if (dto.oldPassword().isEmpty() || !passwordEncoder.matches(dto.oldPassword().get(), user.getPassword())) {
             throw new IllegalArgumentException("Пароль неверный");
@@ -103,11 +75,11 @@ public class UserServiceInternalImpl implements UserServiceInternal {
 
     @Transactional
     public UserToJWTDTO updateUserSecurity(UUID userId, UserSecurityUpdateDTO dto) {
-        User user = getUserById(userId);
+        User user = userServiceTool.getUserById(userId);
 
         User updatedUser = user.toBuilder()
                 .roles(dto.roleNames()
-                        .map(this::resolveRoles)
+                        .map(userServiceTool::resolveRoles)
                         .orElse(user.getRoles()))
                 .build();
 
@@ -126,17 +98,5 @@ public class UserServiceInternalImpl implements UserServiceInternal {
     @Transactional
     public void deleteMany(List<UUID> ids) {
         userRepository.deleteAllById(ids);
-    }
-
-    private User getUserById(UUID id) {
-        return userRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Пользователь не найден"));
-    }
-
-    private Set<Role> resolveRoles(Set<String> roleNames) {
-        return roleNames.stream()
-                .map(name -> roleRepository.findByName(name)
-                        .orElseThrow(() -> new NoSuchElementException("Роли '" + roleNames + "' не найдены")))
-                .collect(Collectors.toSet());
     }
 }

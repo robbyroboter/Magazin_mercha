@@ -7,22 +7,20 @@ import org.springframework.web.bind.annotation.*;
 import xyz.demorgan.userservice.service.UserServiceInternal;
 import xyz.demorgan.userservice.store.dto.*;
 
-import java.util.UUID;
-
 @RestController
 @RequestMapping("/auth")
 @RequiredArgsConstructor
 public class UserControllerInternal {
 
-    private final UserServiceInternal userService;
+    private final UserServiceInternal userServiceInternal;
 
     @PostMapping("/register")
     public ResponseEntity<UserToJWTDTO> createUser(@RequestBody @Valid UserCreateDTO dto) {
-        return ResponseEntity.ok(userService.createUser(dto));
+        return ResponseEntity.ok(userServiceInternal.createUser(dto));
     }
 
     @PostMapping("/login")
     public ResponseEntity<UserToJWTDTO> authenticateUser(@RequestBody @Valid UserAuthDTO dto) {
-        return ResponseEntity.ok(userService.authenticateUser(dto));
+        return ResponseEntity.ok(userServiceInternal.authenticateUser(dto));
     }
 }

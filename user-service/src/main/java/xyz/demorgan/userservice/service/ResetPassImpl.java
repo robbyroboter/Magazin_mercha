@@ -1,4 +1,4 @@
-package xyz.demorgan.userservice.service.Impl;
+package xyz.demorgan.userservice.service;
 
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
@@ -12,7 +12,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
-import xyz.demorgan.userservice.service.ResetPass;
 import xyz.demorgan.userservice.store.dto.*;
 import xyz.demorgan.userservice.store.entity.*;
 import xyz.demorgan.userservice.store.mapper.UserMapper;
