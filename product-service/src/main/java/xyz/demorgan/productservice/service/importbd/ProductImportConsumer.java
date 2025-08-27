@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.kafka.support.Acknowledgment;
 import org.springframework.stereotype.Service;
 import xyz.demorgan.productservice.config.KafkaConfig;
 import xyz.demorgan.productservice.service.FileStorageService;
@@ -23,27 +24,26 @@ public class ProductImportConsumer {
     private final KafkaTemplate<String, Object> kafkaTemplate;
 
     @KafkaListener(topics = KafkaConfig.PRODUCT_IMPORT_TOPIC)
-    public void consumeProductImport(ProductImportMessageDto message) {
+    public void consumeProductImport(ProductImportMessageDto message,
+                                     Acknowledgment acknowledgment) {
         log.info("Начало обработки импорта: {}", message.getImportId());
 
         try {
             InputStream fileStream = fileStorageService.getCsvFile(message.getFilePath());
-
             ImportResult result = importProcessor.processCsv(fileStream);
+
+            acknowledgment.acknowledge();
 
             String successMessage = String.format("Импорт завершен успешно. Обработано: %d продуктов, ошибок: %d",
                     result.getSuccessCount(), result.getErrorCount());
-
             sendNotification(message.getUserId(), successMessage, "PRODUCT_IMPORT_SUCCESS");
-
-            log.info("Импорт {} завершен успешно. Обработано: {}, ошибок: {}",
-                    message.getImportId(), result.getSuccessCount(), result.getErrorCount());
 
         } catch (Exception e) {
             log.error("Ошибка обработки импорта {}: {}", message.getImportId(), e.getMessage(), e);
 
-            String errorMessage = String.format("Ошибка импорта: %s. Проверьте доступность URL изображений и формат CSV.",
-                    e.getMessage());
+            acknowledgment.acknowledge(); // пропускаем повторную обработку при ошибках
+
+            String errorMessage = String.format("Ошибка импорта: %s", e.getMessage());
             sendNotification(message.getUserId(), errorMessage, "PRODUCT_IMPORT_ERROR");
         }
     }
