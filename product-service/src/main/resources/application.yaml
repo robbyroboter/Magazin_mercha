@@ -32,6 +32,7 @@ spring:
         enable.idempotence: true
         max.in.flight.requests.per.connection: 5
     consumer:
+      group-id: product-import-group
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
       enable-auto-commit: false
@@ -50,12 +51,14 @@ spring:
 #    drop-first: true
     change-log: classpath:db/changelog/db.changelog-master.yaml
 
-logging:
-  level:
-    org.apache.kafka: DEBUG
-    org.springframework.kafka: DEBUG
-    org.springframework.context: DEBUG
-    kafka: DEBUG
+#debug: true
+
+#logging:
+#  level:
+#    org.apache.kafka: DEBUG
+#    org.springframework.kafka: DEBUG
+#    org.springframework.context: DEBUG
+#    kafka: DEBUG
 #    org.hibernate.SQL: DEBUG
 #    org.hibernate.type: TRACE
 #    org.hibernate.orm.jdbc.bind: TRACE
