@@ -7,7 +7,7 @@ import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import xyz.demorgan.productservice.service.ParsingService;
-import xyz.demorgan.productservice.store.dto.NotificationDTO;
+import xyz.demorgan.productservice.store.dto.NotificationMessageDto;
 import xyz.demorgan.productservice.store.dto.ParsingDTO;
 
 @RestController
@@ -28,14 +28,14 @@ public class ParsingController {
 
 
 //    @PreAuthorize("isAuthenticated()")
-    @PostMapping("/{userId}")
-    public void sendUpdateNotification(
-            @PathVariable String userId,
-            @RequestBody String message
-    ) {
-        messagingTemplate.convertAndSend(
-                "/topic/updates/" + userId,
-                new NotificationDTO(message)
-        );
-    }
+//    @PostMapping("/{userId}")
+//    public void sendUpdateNotification(
+//            @PathVariable String userId,
+//            @RequestBody String message
+//    ) {
+//        messagingTemplate.convertAndSend(
+//                "/topic/updates/" + userId,
+//                new NotificationMessageDto(message)
+//        );
+//    }
 }

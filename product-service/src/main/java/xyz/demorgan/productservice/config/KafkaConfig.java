@@ -9,9 +9,15 @@ import org.springframework.context.annotation.Configuration;
 @Getter
 public class KafkaConfig {
     public final static String PARSING_TOPIC = "parsing-topic";
+    public final static String PRODUCT_IMPORT_TOPIC = "product-import-topic";
 
     @Bean
     public NewTopic parsingTopic() {
         return new NewTopic(PARSING_TOPIC, 1, (short) 1);
+    }
+
+    @Bean
+    public NewTopic productImportTopic() {
+        return new NewTopic(PRODUCT_IMPORT_TOPIC, 1, (short) 1);
     }
 }
