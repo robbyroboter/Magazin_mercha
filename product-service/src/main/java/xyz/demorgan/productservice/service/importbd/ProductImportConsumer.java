@@ -5,6 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
+import xyz.demorgan.productservice.config.KafkaConfig;
 import xyz.demorgan.productservice.service.FileStorageService;
 import xyz.demorgan.productservice.store.dto.NotificationMessageDto;
 import xyz.demorgan.productservice.store.dto.ProductImportMessageDto;
@@ -21,7 +22,7 @@ public class ProductImportConsumer {
     private final ProductImportProcessor importProcessor;
     private final KafkaTemplate<String, Object> kafkaTemplate;
 
-    @KafkaListener(topics = "${kafka.topics.product-import}")
+    @KafkaListener(topics = KafkaConfig.PRODUCT_IMPORT_TOPIC)
     public void consumeProductImport(ProductImportMessageDto message) {
         log.info("Начало обработки импорта: {}", message.getImportId());
 

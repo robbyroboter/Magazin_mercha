@@ -37,9 +37,11 @@ spring:
       enable-auto-commit: false
       isolation-level: read_committed
       properties:
-        spring.json.trusted.packages: "xyz.demorgan.paymentservice.store.dto"
+        spring.json.value.default.type: xyz.demorgan.productservice.store.dto.ProductImportMessageDto
+        spring.json.trusted.packages: "xyz.demorgan.productservice.store.dto"
     listener:
       ack-mode: MANUAL_IMMEDIATE
+      missing-topics-fatal: false
   docker:
     compose:
       enabled: false
@@ -48,8 +50,12 @@ spring:
 #    drop-first: true
     change-log: classpath:db/changelog/db.changelog-master.yaml
 
-#logging:
-#  level:
+logging:
+  level:
+    org.apache.kafka: DEBUG
+    org.springframework.kafka: DEBUG
+    org.springframework.context: DEBUG
+    kafka: DEBUG
 #    org.hibernate.SQL: DEBUG
 #    org.hibernate.type: TRACE
 #    org.hibernate.orm.jdbc.bind: TRACE
