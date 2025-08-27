@@ -27,13 +27,10 @@ public class ProductImportConsumer {
         log.info("Начало обработки импорта: {}", message.getImportId());
 
         try {
-            // 1. Загружаем файл из Minio
             InputStream fileStream = fileStorageService.getCsvFile(message.getFilePath());
 
-            // 2. Обрабатываем CSV и сохраняем в БД
             ImportResult result = importProcessor.processCsv(fileStream);
 
-            // 3. Отправляем уведомление об успехе
             String successMessage = String.format("Импорт завершен успешно. Обработано: %d продуктов, ошибок: %d",
                     result.getSuccessCount(), result.getErrorCount());
 
@@ -45,7 +42,8 @@ public class ProductImportConsumer {
         } catch (Exception e) {
             log.error("Ошибка обработки импорта {}: {}", message.getImportId(), e.getMessage(), e);
 
-            String errorMessage = String.format("Ошибка импорта: %s", e.getMessage());
+            String errorMessage = String.format("Ошибка импорта: %s. Проверьте доступность URL изображений и формат CSV.",
+                    e.getMessage());
             sendNotification(message.getUserId(), errorMessage, "PRODUCT_IMPORT_ERROR");
         }
     }

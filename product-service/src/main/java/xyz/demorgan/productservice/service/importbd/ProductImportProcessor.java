@@ -7,10 +7,12 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import xyz.demorgan.productservice.store.entity.Product;
 import xyz.demorgan.productservice.store.repo.ProductRepository;
+import xyz.demorgan.productservice.service.PhotoStorageService;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -20,13 +22,13 @@ import java.util.List;
 public class ProductImportProcessor {
 
     private final ProductRepository productRepository;
+    private final PhotoStorageService photoStorageService;
 
     public ImportResult processCsv(InputStream csvStream) throws IOException, CsvValidationException {
         List<Product> products = new ArrayList<>();
         List<String> errors = new ArrayList<>();
 
         try (CSVReader reader = new CSVReader(new InputStreamReader(csvStream))) {
-            // Пропускаем заголовок
             reader.readNext();
 
             String[] line;
@@ -44,7 +46,6 @@ public class ProductImportProcessor {
             }
         }
 
-        // Сохраняем в базу
         saveProductsToDatabase(products);
 
         return new ImportResult(products.size(), errors.size(), errors, products);
@@ -57,36 +58,50 @@ public class ProductImportProcessor {
 
         Product product = new Product();
 
-        // Обработка категории
         product.setCategory(line[0] != null ? line[0].trim() : "");
 
-        // Обработка кода
         try {
             product.setCode(Long.parseLong(line[1].trim()));
         } catch (NumberFormatException e) {
             throw new Exception("Неверный формат кода: " + line[1]);
         }
 
-        // Обработка названия
         product.setName(line[2] != null ? line[2].trim() : "");
 
-        // Обработка цены
         try {
             product.setPrice(Double.parseDouble(line[3].trim()));
         } catch (NumberFormatException e) {
             throw new Exception("Неверный формат цены: " + line[3]);
         }
 
-        // Обработка описания
         product.setDescription(line[4] != null ? line[4].trim() : "");
 
-        // Обрабатываем фото
-        List<String> photos = new ArrayList<>();
-        if (line[5] != null && !line[5].trim().isEmpty()) photos.add(line[5].trim());
-        if (line[6] != null && !line[6].trim().isEmpty()) photos.add(line[6].trim());
-        product.setPhoto(photos);
+        List<String> minioPhotoUrls = new ArrayList<>();
+
+        for (int i = 5; i < line.length; i++) {
+            String photoUrl = line[i] != null ? line[i].trim() : "";
+            if (!photoUrl.isEmpty()) {
+                try {
+                    String minioUrl = downloadAndUploadToMinio(photoUrl);
+                    minioPhotoUrls.add(minioUrl);
+                    log.info("Успешно загружено фото {} в Minio для строки {}", photoUrl, lineNumber);
+                } catch (Exception e) {
+                    log.warn("Не удалось загрузить фото {} для строки {}: {}", photoUrl, lineNumber, e.getMessage());
+                }
+            }
+        }
+
+        product.setPhoto(minioPhotoUrls);
 
         return product;
+    }
+
+    private String downloadAndUploadToMinio(String imageUrl) throws Exception {
+        String tempFileName = "temp_" + System.currentTimeMillis() + ".jpg";
+
+        try (InputStream imageStream = new URL(imageUrl).openStream()) {
+            return photoStorageService.uploadFromStream(imageStream, tempFileName, "image/jpeg");
+        }
     }
 
     private void saveProductsToDatabase(List<Product> products) {
