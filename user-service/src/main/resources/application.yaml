@@ -16,6 +16,15 @@ spring:
   jpa:
     hibernate:
       ddl-auto: update
+  mail:
+    host: ${USER_MAIL_HOST}
+    port: ${USER_MAIL_PORT}
+    properties:
+      mail:
+        smtp:
+          auth: false
+          starttls:
+            enable: false
   liquibase:
     enabled: true
 #    drop-first: true
