@@ -52,6 +52,22 @@ public class PhotoStorageService {
         return String.format("%s/%s/%s", publicEndpoint, bucket, objectName);
     }
 
+    // Новый метод для загрузки из InputStream
+    public String uploadFromStream(InputStream inputStream, String fileName, String contentType) throws Exception {
+        String objectName = UUID.randomUUID() + "-" + fileName.replace(" ", "_");
+
+        minioClient.putObject(
+                PutObjectArgs.builder()
+                        .bucket(bucket)
+                        .object(objectName)
+                        .stream(inputStream, -1, 10485760) // 10MB max size
+                        .contentType(contentType)
+                        .build()
+        );
+
+        return String.format("%s/%s/%s", publicEndpoint, bucket, objectName);
+    }
+
     public void deletePhoto(String photoUrl) throws Exception {
         String objectName = extractObjectNameFromUrl(photoUrl);
         if (objectName != null) {
@@ -79,4 +95,3 @@ public class PhotoStorageService {
         return endpoint;
     }
 }
-

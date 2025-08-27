@@ -132,6 +132,7 @@ services:
       DB_NAME: ${PRODUCT_DB_NAME}
       DB_USER: ${PRODUCT_DB_USER}
       DB_PASSWORD: ${PRODUCT_DB_PASSWORD}
+      PRODUCT_KAFKA_BOOTSTRAP: ${PRODUCT_KAFKA_BOOTSTRAP}
     ports:
       - "${PRODUCT_SERVICE_PORT}:${PRODUCT_SERVICE_PORT}"
     healthcheck:
@@ -234,8 +235,6 @@ services:
       - "1080:1080"  # Веб-интерфейс
       - "1025:1025"  # SMTP-сервер
     environment:
-#      - MAILDEV_INCOMING_USER=maildev
-#      - MAILDEV_INCOMING_PASS=maildev
       - MAILDEV_WEB_HOST=0.0.0.0
       - MAILDEV_SMTP_HOST=0.0.0.0
     healthcheck:
@@ -265,3 +264,4 @@ volumes:
   kafka_data:
   postgres_data:
   minio_data:
+  parser_data:

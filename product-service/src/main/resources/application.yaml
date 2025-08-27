@@ -21,15 +21,44 @@ spring:
       enabled: true
       max-file-size: 20MB
       max-request-size: 20MB
+  kafka:
+    bootstrap-servers: ${PRODUCT_KAFKA_BOOTSTRAP}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+      retries: 10
+      properties:
+        enable.idempotence: true
+        max.in.flight.requests.per.connection: 5
+    consumer:
+      group-id: product-import-group
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      enable-auto-commit: false
+      isolation-level: read_committed
+      properties:
+        spring.json.value.default.type: xyz.demorgan.productservice.store.dto.ProductImportMessageDto
+        spring.json.trusted.packages: "xyz.demorgan.productservice.store.dto"
+    listener:
+      ack-mode: MANUAL_IMMEDIATE
+      missing-topics-fatal: false
   docker:
     compose:
       enabled: false
   liquibase:
     enabled: true
+#    drop-first: true
     change-log: classpath:db/changelog/db.changelog-master.yaml
+
+#debug: true
 
 #logging:
 #  level:
+#    org.apache.kafka: DEBUG
+#    org.springframework.kafka: DEBUG
+#    org.springframework.context: DEBUG
+#    kafka: DEBUG
 #    org.hibernate.SQL: DEBUG
 #    org.hibernate.type: TRACE
 #    org.hibernate.orm.jdbc.bind: TRACE
