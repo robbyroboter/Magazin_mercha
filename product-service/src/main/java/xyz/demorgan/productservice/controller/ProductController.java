@@ -7,12 +7,14 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PagedModel;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.validation.annotation.Validated;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import xyz.demorgan.productservice.service.ProductService;
 import xyz.demorgan.productservice.store.dto.ProductDto;
+import xyz.demorgan.productservice.store.dto.ProductStatusDto;
 import xyz.demorgan.productservice.store.filter.ProductFilter;
 
 import java.io.IOException;
@@ -47,6 +49,12 @@ public class ProductController {
     @GetMapping("/categories")
     public List<String> getCategories() {
         return productService.getAllCategories();
+    }
+
+    @GetMapping("/admin/full")
+    @PreAuthorize("hasRole('ADMIN')") // можно изменить или убрать
+    public List<ProductStatusDto> getFullAdmin() {
+        return productService.getAllForAdmin();
     }
 
     @PostMapping
