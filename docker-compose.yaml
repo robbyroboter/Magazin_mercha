@@ -133,8 +133,6 @@ services:
       DB_USER: ${PRODUCT_DB_USER}
       DB_PASSWORD: ${PRODUCT_DB_PASSWORD}
       PRODUCT_KAFKA_BOOTSTRAP: ${PRODUCT_KAFKA_BOOTSTRAP}
-      SPRING_LIQUIBASE_VALID-CHECK-SUMS: "ANY"
-      SPRING_LIQUIBASE_CHANGELOG: "db/changelog/db.changelog-master.yaml"
     ports:
       - "${PRODUCT_SERVICE_PORT}:${PRODUCT_SERVICE_PORT}"
     healthcheck:
