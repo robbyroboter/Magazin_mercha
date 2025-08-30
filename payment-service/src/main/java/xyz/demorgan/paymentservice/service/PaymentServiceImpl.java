@@ -12,6 +12,7 @@ import xyz.demorgan.paymentservice.store.mapper.ReceiptMapper;
 import xyz.demorgan.paymentservice.store.repo.ReceiptRepository;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -43,5 +44,13 @@ public class PaymentServiceImpl implements PaymentService {
         }
 
         return receiptMapper.toReceiptDto(resultReceipt);
+    }
+
+    @Override
+    public void delete(UUID id) {
+        if (!receiptRepository.existsById(id)) {
+            throw new IllegalArgumentException("Receipt with id " + id + " not found");
+        }
+        receiptRepository.deleteById(id);
     }
 }

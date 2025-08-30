@@ -14,6 +14,7 @@ import xyz.demorgan.productservice.store.filter.ProductFilter;
 import xyz.demorgan.productservice.store.mapper.ProductMapper;
 import xyz.demorgan.productservice.store.repo.ProductRepository;
 import xyz.demorgan.productservice.store.entity.Product;
+import xyz.demorgan.productservice.store.dto.ProductStatusDto;
 
 import java.io.IOException;
 import java.util.Collection;
@@ -138,5 +139,13 @@ public class ProductService {
                 .orElseThrow(() -> new ResourceNotFoundException("Product", id));
 
         return productMapper.toProductDto(product);
+    }
+
+    @Transactional
+    public List<ProductStatusDto> getAllForAdmin() {
+        List<Product> products = productRepository.findAllRaw();
+        return products.stream()
+                .map(p -> new ProductStatusDto(productMapper.toProductDto(p), p.isVisible()))
+                .toList();
     }
 }

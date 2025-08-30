@@ -8,5 +8,4 @@ import java.util.UUID;
 
 public interface ReceiptRepository extends JpaRepository<Receipt, UUID> {
     List<Receipt> findByOrderId(UUID orderId);
-
 }
