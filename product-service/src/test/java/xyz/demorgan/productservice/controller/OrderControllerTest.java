@@ -11,11 +11,12 @@ import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import xyz.demorgan.productservice.store.entity.Order;
+import xyz.demorgan.productservice.store.entity.OrderItem;
 import xyz.demorgan.productservice.store.entity.Product;
 import xyz.demorgan.productservice.store.repo.OrderRepository;
-import xyz.demorgan.productservice.store.repo.PriceRepository;
 import xyz.demorgan.productservice.store.repo.ProductRepository;
 
+import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
@@ -39,20 +40,17 @@ public class OrderControllerTest {
     private OrderRepository orderRepository;
     @Autowired
     private ProductRepository productRepository;
-    @Autowired
-    private PriceRepository priceRepository;
 
     private Product testProduct;
 
     @BeforeEach
     public void setup() {
         orderRepository.deleteAll();
-        priceRepository.deleteAll();
         productRepository.deleteAll();
 
         testProduct = new Product();
         testProduct.setName("Test Product");
-        testProduct.setPrice(Double.valueOf(100.00));
+        testProduct.setPrice(100.00);
         testProduct = productRepository.save(testProduct);
     }
 
@@ -84,8 +82,8 @@ public class OrderControllerTest {
         Order order = orderRepository.findById(orderId).orElseThrow();
 
         assertThat(order.getCode()).isEqualTo("ORDER-123");
-        assertThat(order.getProduct().getId()).isEqualTo(testProduct.getId());
-        assertThat(order.getCost()).isEqualByComparingTo(Double.valueOf(5423.50));
+        assertThat(order.getItems().getFirst()).isEqualTo(testProduct.getId());
+        assertThat(order.getCost()).isEqualByComparingTo(5423.50);
 
     }
 
@@ -93,8 +91,8 @@ public class OrderControllerTest {
     public void getOne() throws Exception {
         Order order = new Order();
         order.setCode("TEST-ORDER");
-        order.setProduct(testProduct);
-        order.setCost(Double.valueOf(100.00));
+        order.setItems((List<OrderItem>) testProduct);
+        order.setCost(100.00);
         order = orderRepository.save(order);
 
         mockMvc.perform(get("/orders/{id}", order.getId().toString()))
