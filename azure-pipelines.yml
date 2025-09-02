@@ -61,7 +61,7 @@ stages:
                   local elapsed=0
 
                   while [ "$elapsed" -lt "$timeout" ]; do
-                      unhealthy=$(docker ps --format "{{.Names}}: {{.Status}}" | grep -vE "healthy|minio")
+                      unhealthy=$(docker ps --filter "label=com.docker.compose.project=online-shop-practice-backend" --format "{{.Names}}: {{.Status}}" | grep -vE "healthy|minio")
                       if [ -z "$unhealthy" ]; then                      
                           echo $(git rev-parse HEAD) > "$COMMIT"
                           echo "✅ Запомнили коммит: $(cat "$COMMIT")"
@@ -78,7 +78,7 @@ stages:
                   done
 
                   log "Контейнеры не поднялись за $timeout секунд"
-                  log "unhealthy=$(docker ps --format "{{.Names}}: {{.Status}}" | grep -vE "healthy|minio")"
+                  log "unhealthy=$(docker ps --filter "label=com.docker.compose.project=online-shop-practice-backend" --format "{{.Names}}: {{.Status}}" | grep -vE "healthy|minio")"
 
                   log "Информация о всех контейнерах"
                   echo "Docker version: $(docker --version)"
