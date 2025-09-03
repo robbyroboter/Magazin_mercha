@@ -52,12 +52,13 @@ public class ProductController {
     }
 
     @GetMapping("/admin/full")
-    @PreAuthorize("hasRole('ADMIN')") // можно изменить или убрать
+    @PreAuthorize("hasRole('ADMIN')")
     public List<ProductStatusDto> getFullAdmin() {
         return productService.getAllForAdmin();
     }
 
     @PostMapping
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ProductDto> create(@Valid @RequestBody ProductDto dto) {
         ProductDto Product = productService.create(dto);
         URI location = URI.create("/product-service/products/" + Product.getId());
