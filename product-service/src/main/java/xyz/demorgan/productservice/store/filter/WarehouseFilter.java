@@ -8,7 +8,7 @@ import java.util.UUID;
 
 public record WarehouseFilter(UUID id, String addressStarts, Long maxCapacity) {
     public Specification<Warehouse> toSpecification() {
-        return Specification.where(idSpec())
+        return Specification.allOf(idSpec())
                 .and(addressStartsSpec())
                 .and(maxCapacitySpec());
     }

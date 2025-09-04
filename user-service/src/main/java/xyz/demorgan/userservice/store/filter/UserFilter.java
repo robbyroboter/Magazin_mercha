@@ -15,7 +15,7 @@ public record UserFilter(UUID userId,
                          Set<String> roleNames) {
 
     public Specification<User> toSpecification() {
-        return Specification.where(idSpec())
+        return Specification.allOf(idSpec())
                 .and(usernameStartsSpec())
                 .and(usernameContainsSpec())
                 .and(nameStartsSpec())

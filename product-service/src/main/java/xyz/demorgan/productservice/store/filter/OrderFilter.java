@@ -9,7 +9,7 @@ import java.util.UUID;
 
 public record OrderFilter(UUID id, String code, Product product, Double costGte, Double costLte) {
     public Specification<Order> toSpecification() {
-        return Specification.where(idSpec())
+        return Specification.allOf(idSpec())
                 .and(codeSpec())
                 .and(productSpec())
                 .and(costGteSpec())

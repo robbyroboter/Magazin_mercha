@@ -10,7 +10,7 @@ import java.util.UUID;
 public record ProductFilter(UUID id, String categoryStarts, List<String> categories, Long code, String nameStarts, String nameContains, Double priceGte, Double priceLte, String photo,
                             String description, Boolean inStock) {
     public Specification<Product> toSpecification() {
-        return Specification.where(idSpec())
+        return Specification.allOf(idSpec())
                 .and(categoryStartsSpec())
                 .and(categoriesSpec())
                 .and(codeSpec())

@@ -9,7 +9,7 @@ import java.util.UUID;
 
 public record StockItemFilter(UUID productId, UUID warehouseId, Product product, Warehouse warehouse, Long quantityGte, Long quantityLte) {
     public Specification<StockItem> toSpecification() {
-        return Specification.where(productIdSpec())
+        return Specification.allOf(productIdSpec())
                 .and(warehouseIdSpec())
                 .and(productSpec())
                 .and(warehouseSpec())
