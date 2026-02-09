@@ -52,13 +52,4 @@ public class FileStorageService {
                         .build()
         );
     }
-
-    public void deleteCsvFile(String filePath) throws Exception {
-        minioClient.removeObject(
-                RemoveObjectArgs.builder()
-                        .bucket(csvBucket)
-                        .object(filePath)
-                        .build()
-        );
-    }
 }

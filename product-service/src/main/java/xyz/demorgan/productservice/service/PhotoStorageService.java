@@ -90,8 +90,4 @@ public class PhotoStorageService {
         }
         return null;
     }
-
-    private String endpointWithoutCredentials() {
-        return endpoint;
-    }
 }
