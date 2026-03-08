@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 import xyz.demorgan.reportservice.dto.OrdersPageResponse;
 
-@FeignClient(name = "product-service", path = "/orders")
+@FeignClient(name = "product-service", contextId = "productOrderClient", path = "/orders")
 public interface ProductOrderClient {
 
     @GetMapping
