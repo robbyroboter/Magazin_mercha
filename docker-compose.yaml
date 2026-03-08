@@ -181,11 +181,37 @@ services:
     labels:
       amplicode.image: springboot
 
+  report-service:
+    image: report-service:latest
+    build:
+      context: .
+      dockerfile: report-service/Dockerfile
+      args:
+        DOCKER_BUILDKIT: 1
+    restart: always
+    environment:
+      <<: *common-env
+      REPORT_SERVICE_PORT: ${REPORT_SERVICE_PORT}
+    ports:
+      - "${REPORT_SERVICE_PORT}:${REPORT_SERVICE_PORT}"
+    healthcheck:
+      test: wget --no-verbose --tries=1 --spider http://localhost:8084/actuator/health || exit 1
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 5
+    depends_on:
+      - api-gateway
+      - eureka-server
+      - product-service
+    labels:
+      amplicode.image: springboot
+
   postgres:
     image: postgres:17.5
     restart: always
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./init-multiple-dbs.sql:/docker-entrypoint-initdb.d/init-multiple-dbs.sql

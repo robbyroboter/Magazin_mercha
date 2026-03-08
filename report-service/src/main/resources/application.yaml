@@ -1,0 +1,38 @@
+server:
+  port: ${REPORT_SERVICE_PORT}
+
+spring:
+  application:
+    name: report-service
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_DEFAULT_ZONE}
+
+springdoc:
+  swagger-ui:
+    path: /docs
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+
+report-service:
+  orders:
+    page-size: 200
+
+feign:
+  client:
+    config:
+      default:
+        connect-timeout: 5000
+        read-timeout: 20000

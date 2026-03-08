@@ -10,7 +10,7 @@ spring:
       globalcors:
         corsConfigurations:
           '[/**]':
-            allowedOriginPatterns: "*"
+            allowedOriginPatterns: "http://10.80.44.20:8080/"
             allowedMethods:
               - GET
               - POST
@@ -54,6 +54,13 @@ spring:
           filters:
             - PreserveHostHeader
 
+        - id: report-service
+          uri: lb://report-service
+          predicates:
+            - Path=/report-service/**
+          filters:
+            - PreserveHostHeader
+
         - id: auth-service-swagger
           uri: lb://auth-service
           predicates:
@@ -82,6 +89,13 @@ spring:
           filters:
             - RewritePath=/swagger-docs/product-service/v3/api-docs, /v3/api-docs
 
+        - id: report-service-swagger
+          uri: lb://report-service
+          predicates:
+            - Path=/swagger-docs/report-service/v3/api-docs
+          filters:
+            - RewritePath=/swagger-docs/report-service/v3/api-docs, /v3/api-docs
+
 logging:
   level:
     root: DEBUG
@@ -99,6 +113,8 @@ springdoc:
         name: Payment Service
       - url: /swagger-docs/product-service/v3/api-docs
         name: Product Service
+      - url: /swagger-docs/report-service/v3/api-docs
+        name: Report Service
 
 
 management:
