@@ -10,7 +10,7 @@ spring:
       globalcors:
         corsConfigurations:
           '[/**]':
-            allowedOriginPatterns: "http://10.80.44.20:8080/"
+            allowedOriginPatterns: ${FRONTEND_ORIGIN:http://localhost:3000}
             allowedMethods:
               - GET
               - POST

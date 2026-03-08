@@ -18,3 +18,20 @@ If you want to learn more about creating good readme files then refer the follow
 - [ASP.NET Core](https://github.com/aspnet/Home)
 - [Visual Studio Code](https://github.com/Microsoft/vscode)
 - [Chakra Core](https://github.com/Microsoft/ChakraCore)
+
+## Локальный бэкенд для фронтенда
+
+1. Укажите адрес фронтенда в `.env`:
+   - `FRONTEND_ORIGIN=http://localhost:3000` (или ваш адрес dev-сервера фронта, например `http://localhost:5173`).
+2. Поднимите стек бэкенда в Docker:
+   - `docker compose up -d --build`
+3. Во фронтенде используйте API Gateway как базовый URL:
+   - `http://localhost:8080`
+
+Примеры маршрутов через gateway:
+- `http://localhost:8080/auth-service/**`
+- `http://localhost:8080/user-service/**`
+- `http://localhost:8080/product-service/**`
+
+Swagger UI:
+- `http://localhost:8080/swagger-ui.html`

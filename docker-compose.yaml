@@ -63,6 +63,7 @@ services:
     environment:
       <<: *common-env
       API_GATEWAY_PORT: ${API_GATEWAY_PORT}
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN}
     ports:
       - "${API_GATEWAY_PORT}:${API_GATEWAY_PORT}"
     healthcheck:
