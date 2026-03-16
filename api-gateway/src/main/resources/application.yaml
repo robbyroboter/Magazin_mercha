@@ -8,9 +8,11 @@ spring:
   cloud:
     gateway:
       globalcors:
+        add-to-simple-url-handler-mapping: true
         corsConfigurations:
           '[/**]':
-            allowedOriginPatterns: ${FRONTEND_ORIGIN:http://localhost:3000}
+            allowedOriginPatterns:
+              - ${FRONTEND_ORIGIN:http://localhost:3000}
             allowedMethods:
               - GET
               - POST
@@ -18,7 +20,12 @@ spring:
               - PUT
               - DELETE
               - OPTIONS
-            allowedHeaders: "Authorization,Content-Type,X-Requested-With"
+            allowedHeaders:
+              - Authorization
+              - Content-Type
+              - X-Requested-With
+              - Accept
+              - Origin
             exposedHeaders: "*"
             allowCredentials: true
       discovery:
@@ -31,6 +38,7 @@ spring:
           predicates:
             - Path=/auth-service/**
           filters:
+            - StripPrefix=1
             - PreserveHostHeader
 
         - id: user-service
@@ -38,6 +46,7 @@ spring:
           predicates:
             - Path=/user-service/**
           filters:
+            - StripPrefix=1
             - PreserveHostHeader
 
         - id: payment-service
@@ -45,6 +54,7 @@ spring:
           predicates:
             - Path=/payment-service/**
           filters:
+            - StripPrefix=1
             - PreserveHostHeader
 
         - id: product-service
@@ -52,6 +62,7 @@ spring:
           predicates:
             - Path=/product-service/**
           filters:
+            - StripPrefix=1
             - PreserveHostHeader
 
         - id: report-service
@@ -59,6 +70,7 @@ spring:
           predicates:
             - Path=/report-service/**
           filters:
+            - StripPrefix=1
             - PreserveHostHeader
 
         - id: auth-service-swagger
