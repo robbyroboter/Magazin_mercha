@@ -3,6 +3,7 @@ package xyz.demorgan.paymentservice.controller;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PagedModel;
@@ -24,7 +25,7 @@ public class ReceiptController {
 
     @GetMapping
     @Operation(summary = "Get all receipts", description = "Returns a paginated list of all receipts")
-    public PagedModel<ReceiptDto> getAll(Pageable pageable) {
+    public PagedModel<ReceiptDto> getAll(@ParameterObject Pageable pageable) {
         Page<ReceiptDto> receiptDtos = receiptService.getAll(pageable);
         return new PagedModel<>(receiptDtos);
     }

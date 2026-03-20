@@ -1,6 +1,7 @@
 package xyz.demorgan.reportservice.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ContentDisposition;
@@ -34,6 +35,7 @@ public class OrderReportController {
     @GetMapping("/total-revenue")
     @Operation(summary = "Get total orders revenue", description = "Returns summary with total orders count and total revenue")
     public OrderRevenueReportDto getTotalRevenue(
+            @Parameter(hidden = true)
             @RequestHeader(name = "Authorization", required = false) String authorizationHeader
     ) {
         return orderReportService.getTotalRevenueReport(authorizationHeader);
@@ -42,6 +44,7 @@ public class OrderReportController {
     @GetMapping(value = "/total-revenue/excel", produces = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
     @Operation(summary = "Download total orders revenue report in Excel")
     public ResponseEntity<byte[]> downloadTotalRevenueExcel(
+            @Parameter(hidden = true)
             @RequestHeader(name = "Authorization", required = false) String authorizationHeader
     ) {
         byte[] excelFile = orderReportService.buildTotalRevenueExcel(authorizationHeader);
@@ -51,6 +54,7 @@ public class OrderReportController {
     @GetMapping(value = "/category-analysis/excel", produces = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
     @Operation(summary = "Revenue and sales distribution by product categories")
     public ResponseEntity<byte[]> downloadCategoryAnalysisExcel(
+            @Parameter(hidden = true)
             @RequestHeader(name = "Authorization", required = false) String authorizationHeader
     ) {
         byte[] excelFile = orderReportService.buildCategoryAnalysisExcel(authorizationHeader);
@@ -60,6 +64,7 @@ public class OrderReportController {
     @GetMapping("/category-analysis")
     @Operation(summary = "Revenue and sales distribution by product categories (JSON)")
     public TableReportDto getCategoryAnalysis(
+            @Parameter(hidden = true)
             @RequestHeader(name = "Authorization", required = false) String authorizationHeader
     ) {
         return orderReportService.getCategoryAnalysisReportData(authorizationHeader);
@@ -68,6 +73,7 @@ public class OrderReportController {
     @GetMapping(value = "/top-products/excel", produces = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
     @Operation(summary = "Top 10-15 best selling products by quantity and revenue")
     public ResponseEntity<byte[]> downloadTopProductsExcel(
+            @Parameter(hidden = true)
             @RequestHeader(name = "Authorization", required = false) String authorizationHeader,
             @RequestParam(defaultValue = "10") int limit
     ) {
@@ -78,6 +84,7 @@ public class OrderReportController {
     @GetMapping("/top-products")
     @Operation(summary = "Top 10-15 best selling products by quantity and revenue (JSON)")
     public TableReportDto getTopProducts(
+            @Parameter(hidden = true)
             @RequestHeader(name = "Authorization", required = false) String authorizationHeader,
             @RequestParam(defaultValue = "10") int limit
     ) {
@@ -87,6 +94,7 @@ public class OrderReportController {
     @GetMapping(value = "/low-turnover/excel", produces = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
     @Operation(summary = "Products not sold for N days while still in stock")
     public ResponseEntity<byte[]> downloadLowTurnoverExcel(
+            @Parameter(hidden = true)
             @RequestHeader(name = "Authorization", required = false) String authorizationHeader,
             @RequestParam(defaultValue = "60") int days
     ) {
@@ -97,6 +105,7 @@ public class OrderReportController {
     @GetMapping("/low-turnover")
     @Operation(summary = "Products not sold for N days while still in stock (JSON)")
     public TableReportDto getLowTurnover(
+            @Parameter(hidden = true)
             @RequestHeader(name = "Authorization", required = false) String authorizationHeader,
             @RequestParam(defaultValue = "60") int days
     ) {
@@ -106,6 +115,7 @@ public class OrderReportController {
     @GetMapping(value = "/average-check-basket-dynamics/excel", produces = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
     @Operation(summary = "Average check dynamics by period and basket size segments")
     public ResponseEntity<byte[]> downloadAverageCheckBasketDynamicsExcel(
+            @Parameter(hidden = true)
             @RequestHeader(name = "Authorization", required = false) String authorizationHeader,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
@@ -126,6 +136,7 @@ public class OrderReportController {
     @GetMapping("/average-check-basket-dynamics")
     @Operation(summary = "Average check dynamics by period and basket size segments (JSON)")
     public TableReportDto getAverageCheckBasketDynamics(
+            @Parameter(hidden = true)
             @RequestHeader(name = "Authorization", required = false) String authorizationHeader,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
@@ -145,6 +156,7 @@ public class OrderReportController {
     @GetMapping(value = "/cross-sell-index/excel", produces = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
     @Operation(summary = "Cross-sell index: multi-SKU orders and top co-purchased pairs")
     public ResponseEntity<byte[]> downloadCrossSellIndexExcel(
+            @Parameter(hidden = true)
             @RequestHeader(name = "Authorization", required = false) String authorizationHeader,
             @RequestParam(defaultValue = "15") int top
     ) {
@@ -155,6 +167,7 @@ public class OrderReportController {
     @GetMapping("/cross-sell-index")
     @Operation(summary = "Cross-sell index: multi-SKU orders and top co-purchased pairs (JSON)")
     public TableReportDto getCrossSellIndex(
+            @Parameter(hidden = true)
             @RequestHeader(name = "Authorization", required = false) String authorizationHeader,
             @RequestParam(defaultValue = "15") int top
     ) {
@@ -164,6 +177,7 @@ public class OrderReportController {
     @GetMapping(value = "/abc-revenue/excel", produces = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
     @Operation(summary = "ABC analysis of products by revenue contribution")
     public ResponseEntity<byte[]> downloadAbcRevenueExcel(
+            @Parameter(hidden = true)
             @RequestHeader(name = "Authorization", required = false) String authorizationHeader
     ) {
         byte[] excelFile = orderReportService.buildAbcRevenueExcel(authorizationHeader);
@@ -173,6 +187,7 @@ public class OrderReportController {
     @GetMapping("/abc-revenue")
     @Operation(summary = "ABC analysis of products by revenue contribution (JSON)")
     public TableReportDto getAbcRevenue(
+            @Parameter(hidden = true)
             @RequestHeader(name = "Authorization", required = false) String authorizationHeader
     ) {
         return orderReportService.getAbcRevenueReportData(authorizationHeader);
@@ -181,6 +196,7 @@ public class OrderReportController {
     @GetMapping(value = "/stock-coverage/excel", produces = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
     @Operation(summary = "Stock coverage (days of supply) based on sales velocity in selected period")
     public ResponseEntity<byte[]> downloadStockCoverageExcel(
+            @Parameter(hidden = true)
             @RequestHeader(name = "Authorization", required = false) String authorizationHeader,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to
@@ -199,6 +215,7 @@ public class OrderReportController {
     @GetMapping("/stock-coverage")
     @Operation(summary = "Stock coverage (days of supply) based on sales velocity in selected period (JSON)")
     public TableReportDto getStockCoverage(
+            @Parameter(hidden = true)
             @RequestHeader(name = "Authorization", required = false) String authorizationHeader,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to
