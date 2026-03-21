@@ -16,10 +16,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
-public class ReceiptControllerTest {
+class ReceiptControllerTest {
 
     @Test
-    public void getMany() throws Exception {
+    void getMany() throws Exception {
         mockMvc.perform(get("/receipts/by-ids")
                         .param("ids", ""))
                 .andExpect(status().isOk())
@@ -27,7 +27,7 @@ public class ReceiptControllerTest {
     }
 
     @Test
-    public void getOne() throws Exception {
+    void getOne() throws Exception {
         mockMvc.perform(get("/receipts/{0}", ""))
                 .andExpect(status().isOk())
                 .andDo(print());
@@ -37,17 +37,26 @@ public class ReceiptControllerTest {
     private MockMvc mockMvc;
 
     @Test
-    public void getAll() throws Exception {
+    void getAll() throws Exception {
         mockMvc.perform(get("/receipts")
-                        .param("pageNumber", "0")
-                        .param("pageSize", "10")
+                        .param("page", "0")
+                        .param("size", "10")
                         .param("sort", ""))
                 .andExpect(status().isOk())
                 .andDo(print());
     }
 
+    @Test
+    void getAllWithNestedPageableParams() throws Exception {
+        mockMvc.perform(get("/receipts")
+                        .param("pageable[page]", "0")
+                        .param("pageable[size]", "10"))
+                .andExpect(status().isOk())
+                .andDo(print());
+    }
+
     @BeforeEach
-    public void setup() {
+    void setup() {
 
     }
 }
